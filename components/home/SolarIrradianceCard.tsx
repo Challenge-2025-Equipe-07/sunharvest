@@ -6,13 +6,26 @@ type SolarIrradianceCardProps = {
   unit?: string;
 };
 
+function getSolarStatus(value: number): string {
+  if (value > 20) return "Excelente";
+  if (value > 15) return "Bom";
+  if (value > 10) return "Moderado";
+  return "Baixo";
+}
+
+function getSolarStatusColor(value: number): string {
+  if (value > 20) return "#2d6a4f";
+  if (value > 15) return "#40916c";
+  if (value > 10) return "#d4a373";
+  return "#e63946";
+}
+
 export function SolarIrradianceCard({
   value,
   unit = "MJ/m²/dia",
 }: SolarIrradianceCardProps) {
-  const status = value > 20 ? "Excelente" : value > 15 ? "Bom" : value > 10 ? "Moderado" : "Baixo";
-  const statusColor =
-    value > 20 ? "#2d6a4f" : value > 15 ? "#40916c" : value > 10 ? "#d4a373" : "#e63946";
+  const status = getSolarStatus(value);
+  const statusColor = getSolarStatusColor(value);
 
   return (
     <View className="bg-white rounded-3xl p-5 gap-y-3 shadow-lg">
@@ -47,7 +60,7 @@ export function SolarIrradianceCard({
       </View>
 
       <View className="flex-row items-baseline gap-x-2">
-        <Text className="text-display-lg text-on-surface font-display">
+        <Text className="text-display-lg text-on-surface font-sans-bold">
           {value.toFixed(1)}
         </Text>
         <Text className="text-body-lg text-on-surface-variant font-sans">
@@ -56,9 +69,7 @@ export function SolarIrradianceCard({
       </View>
 
       <View className="flex-row items-center gap-x-1.5">
-        <View
-          className="h-1.5 flex-1 rounded-full overflow-hidden bg-gray-100"
-        >
+        <View className="h-1.5 flex-1 rounded-full overflow-hidden bg-gray-100">
           <View
             className="h-full rounded-full"
             style={{

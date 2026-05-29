@@ -4,6 +4,7 @@ import { IrrigationSummaryCard } from "@/components/home/IrrigationSummaryCard";
 import { SolarIrradianceCard } from "@/components/home/SolarIrradianceCard";
 import SunSpinner from "@/components/spinners/sun-spinner";
 import { useAsyncStorage } from "@/hooks/storage/useAsyncStorage";
+import { useDayNight } from "@/hooks/time/useDayNight";
 import { useWeather } from "@/hooks/weather/useWeather";
 import {
   calculateEstimateIrrigation,
@@ -46,6 +47,8 @@ export default function HomeScreen() {
     [weather],
   );
 
+  const { isNight, greeting } = useDayNight();
+
   useEffect(() => {
     if (!weather || !location) return;
 
@@ -72,12 +75,16 @@ export default function HomeScreen() {
   return (
     <View className="flex-1">
       <StyledImage
-        source={require("../../assets/home-bg.jpg")}
+        source={
+          isNight
+            ? require("../../assets/home-bg-night.png")
+            : require("../../assets/home-bg-day.jpg")
+        }
         className="absolute inset-0"
         contentFit="cover"
       />
       <StyledLinearGradient
-        colors={["rgba(0,0,0,0.30)", "rgba(0,0,0,0.4)", "rgba(0,0,0,0)"]}
+        colors={["rgba(0,0,0,0.60)", "rgba(0,0,0,0.4)", "rgba(0,0,0,0)"]}
         className="absolute inset-0"
       />
 
@@ -105,7 +112,7 @@ export default function HomeScreen() {
 
           <View className="mt-4 px-5 gap-y-1">
             <Text className="text-white text-body-lg font-sans-medium">
-              Olá, Bom Dia
+              {`Olá, ${greeting}`}
             </Text>
             <View className="flex-row items-center gap-x-1.5">
               <MaterialIcons name="location-on" size={14} color="white" />
@@ -140,7 +147,7 @@ export default function HomeScreen() {
             <>
               <View className="mt-6 px-5 flex-row items-end justify-between">
                 <View className="flex-row items-start">
-                  <Text className="text-white text-display-2xl font-display">
+                  <Text className="text-white text-display-2xl font-sans-bold">
                     {Math.round(weather.temperature)}
                   </Text>
                   <Text className="text-white text-display-lg font-display mt-2">

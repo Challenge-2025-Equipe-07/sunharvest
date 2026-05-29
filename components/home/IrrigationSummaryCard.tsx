@@ -1,8 +1,10 @@
+import { FrostedPill } from "@/components/home/FrostedPill";
 import { Tooltip } from "@/components/ui/Tooltip";
 import type { EtoResult } from "@/types/irrigation/eto.types";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { withUniwind } from "uniwind";
 
 const StyledLinearGradient = withUniwind(LinearGradient);
@@ -12,18 +14,31 @@ type IrrigationSummaryCardProps = {
 };
 
 export function IrrigationSummaryCard({ result }: IrrigationSummaryCardProps) {
-  const recommendation = result.irrigationMm > 0
-    ? `Irrigue ${result.irrigationMm.toFixed(1)} mm`
-    : "Dados insuficientes";
+  const recommendation =
+    result.irrigationMm > 0
+      ? `Irrigue ${result.irrigationMm.toFixed(1)} mm`
+      : "Dados insuficientes";
 
   return (
     <View className="mx-5 rounded-3xl overflow-hidden shadow-lg">
+      <Image
+        source={require("@/assets/irrigation-bg.jpg")}
+        className="absolute size-130 -right-22 -bottom-6"
+        resizeMode="contain"
+      />
       <StyledLinearGradient
-        colors={["#1b4332", "#2d6a4f", "#40916c"]}
+        colors={[
+          "rgba(10,31,21,1)",
+          "rgba(20,61,43,1)",
+          "rgba(31,107,78,0.54)",
+          "rgba(46,204,113,0.15)",
+        ]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        className="p-5 gap-y-4"
-      >
+        className="absolute inset-0"
+      />
+      <BlurView intensity={10} className="absolute inset-0" tint="dark" />
+      <View className="p-5 gap-y-4">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-x-2">
             <MaterialIcons name="water-drop" size={20} color="white" />
@@ -41,7 +56,7 @@ export function IrrigationSummaryCard({ result }: IrrigationSummaryCardProps) {
           <Text className="text-white/70 text-body-sm font-sans-light">
             Demanda hídrica estimada
           </Text>
-          <Text className="text-white text-display-md font-display">
+          <Text className="text-white text-display-md font-sans-bold">
             {recommendation}
           </Text>
           {result.etc > 0 && (
@@ -52,37 +67,36 @@ export function IrrigationSummaryCard({ result }: IrrigationSummaryCardProps) {
         </View>
 
         <View className="flex-row gap-x-3">
-          <View className="flex-1 bg-white/15 rounded-2xl p-3 gap-y-1">
-            <MaterialIcons name="solar-power" size={16} color="rgba(255,255,255,0.7)" />
-            <Text className="text-white text-heading-md font-sans-medium">
-              {result.solarEnergyKwh.toFixed(1)} kWh
-            </Text>
-            <Text className="text-white/50 text-label-sm font-sans-light">
-              Energia solar
-            </Text>
-          </View>
-          <View className="flex-1 bg-white/15 rounded-2xl p-3 gap-y-1">
-            <MaterialIcons name="timer" size={16} color="rgba(255,255,255,0.7)" />
-            <Text className="text-white text-heading-md font-sans-medium">
-              {result.pumpRunHours > 0
-                ? `${result.pumpRunHours.toFixed(1)} h`
-                : "—"}
-            </Text>
-            <Text className="text-white/50 text-label-sm font-sans-light">
-              Tempo bomba
-            </Text>
-          </View>
+          <FrostedPill
+            icon="solar-power"
+            value={result.solarEnergyKwh}
+            unit=" kWh"
+            label="Energia solar"
+            alignment="left"
+          />
+          <FrostedPill
+            icon="timer"
+            value={result.pumpRunHours}
+            unit=" h"
+            label="Tempo bomba"
+            alignment="left"
+            fallback={result.pumpRunHours > 0 ? undefined : "—"}
+          />
         </View>
 
         {result.isEstimate && (
           <View className="flex-row items-center gap-x-1.5">
-            <MaterialIcons name="warning-amber" size={14} color="rgba(255,255,255,0.5)" />
+            <MaterialIcons
+              name="warning-amber"
+              size={14}
+              color="rgba(255,255,255,0.5)"
+            />
             <Text className="text-white/50 text-body-sm font-sans-light">
               Estimativa — configure sua fazenda para dados precisos
             </Text>
           </View>
         )}
-      </StyledLinearGradient>
+      </View>
     </View>
   );
 }

@@ -18,7 +18,7 @@ export default function SplashScreen() {
         }
       >
         <Image
-          source={require("../assets/main-bg.jpg")}
+          source={require("@/assets/main-bg.jpg")}
           className="size-full"
           resizeMode="cover"
         />
