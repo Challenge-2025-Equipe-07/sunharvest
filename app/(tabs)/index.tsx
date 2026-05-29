@@ -1,26 +1,73 @@
 import { FrostedPill } from "@/components/home/FrostedPill";
 import { InfoCard } from "@/components/home/InfoCard";
+import { IrrigationSummaryCard } from "@/components/home/IrrigationSummaryCard";
+import { SolarIrradianceCard } from "@/components/home/SolarIrradianceCard";
 import SunSpinner from "@/components/spinners/sun-spinner";
+import { useAsyncStorage } from "@/hooks/storage/useAsyncStorage";
 import { useWeather } from "@/hooks/weather/useWeather";
-import { formatDateShort } from "@/utils/date";
+import {
+  calculateEstimateIrrigation,
+  calculateEto,
+  calculateFullIrrigation,
+} from "@/services/irrigation/eto.service";
+import {
+  DEFAULT_FARM_CONFIG,
+  type EtoResult,
+  type FarmConfig,
+} from "@/types/irrigation/eto.types";
+import { formatDateShort, getDayOfYearFromString } from "@/utils/date";
 import { getWeatherLabel } from "@/utils/weather";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useMemo } from "react";
-import { RefreshControl, ScrollView, Text, View } from "react-native";
+import { Link } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { withUniwind } from "uniwind";
 
 const StyledImage = withUniwind(Image);
 const StyledLinearGradient = withUniwind(LinearGradient);
 
+const STORAGE_KEY = "sunharvest_farm_config";
+
 export default function HomeScreen() {
   const { weather, location, loading, error, refresh } = useWeather();
+  const { value: config } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
+  const [etoResult, setEtoResult] = useState<EtoResult | null>(null);
 
   const weatherLabel = useMemo(
     () => (weather ? getWeatherLabel(weather) : ""),
     [weather],
   );
+
+  useEffect(() => {
+    if (!weather || !location) return;
+
+    const input = {
+      tMax: weather.tMax,
+      tMin: weather.tMin,
+      tMean: weather.temperature,
+      rhMean: weather.humidity,
+      windSpeed: weather.windSpeed,
+      solarRadiation: weather.solarIrradiance,
+      latitude: location.latitude,
+      altitude: config?.altitudeMeters || DEFAULT_FARM_CONFIG.altitudeMeters,
+      dayOfYear: getDayOfYearFromString(weather.date),
+    };
+
+    const etoBase = calculateEto(input);
+    const result = config
+      ? calculateFullIrrigation(etoBase.eto, weather.solarIrradiance, config)
+      : calculateEstimateIrrigation(etoBase.eto, weather.solarIrradiance);
+
+    setEtoResult(result);
+  }, [weather, location, config]);
 
   return (
     <View className="flex-1">
@@ -46,9 +93,11 @@ export default function HomeScreen() {
       >
         <View className="pb-8">
           <View className="pt-14 px-5 flex-row items-center justify-between">
-            <View className="w-10 h-10 rounded-full items-center justify-center bg-white/15">
-              <MaterialIcons name="settings" size={20} color="white" />
-            </View>
+            <Link href="/settings" asChild>
+              <Pressable className="w-10 h-10 rounded-full items-center justify-center bg-white/15">
+                <MaterialIcons name="settings" size={20} color="white" />
+              </Pressable>
+            </Link>
             <View className="w-10 h-10 rounded-full items-center justify-center overflow-hidden bg-white/20">
               <MaterialIcons name="person" size={20} color="white" />
             </View>
@@ -132,7 +181,15 @@ export default function HomeScreen() {
                 />
               </View>
 
+              {etoResult && (
+                <View className="mt-6">
+                  <IrrigationSummaryCard result={etoResult} />
+                </View>
+              )}
+
               <View className="mt-6 mx-5 gap-y-3">
+                <SolarIrradianceCard value={weather.solarIrradiance} />
+
                 <View className="flex-row gap-x-3">
                   <View className="flex-1">
                     <InfoCard
@@ -171,12 +228,28 @@ export default function HomeScreen() {
                   </View>
                 </View>
 
-                <InfoCard
-                  title="Irradiância Solar"
-                  value={weather.solarIrradiance.toFixed(1)}
-                  unit="MJ/m²/dia"
-                  icon="wb-sunny"
-                />
+                <Link href="/(tabs)/farm" asChild>
+                  <Pressable className="bg-white rounded-2xl p-4 flex-row items-center justify-between shadow-sm mt-2">
+                    <View className="flex-row items-center gap-x-3">
+                      <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center">
+                        <MaterialIcons name="eco" size={20} color="#2d6a4f" />
+                      </View>
+                      <View>
+                        <Text className="text-body-lg text-on-surface font-sans-medium">
+                          Ver detalhes da fazenda
+                        </Text>
+                        <Text className="text-body-sm text-on-surface-variant font-sans-light">
+                          Irrigação, clima e energia solar
+                        </Text>
+                      </View>
+                    </View>
+                    <MaterialIcons
+                      name="chevron-right"
+                      size={24}
+                      color="#a0a0a0"
+                    />
+                  </Pressable>
+                </Link>
 
                 <View className="mt-2 px-1">
                   <Text className="text-white/40 text-body-sm font-sans-light text-center">

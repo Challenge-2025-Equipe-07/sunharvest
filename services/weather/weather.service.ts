@@ -149,3 +149,34 @@ export async function fetchDailyWeather(
 
   return null;
 }
+
+function extractAllValidDays(data: NasaPowerDailyResponse): WeatherDayData[] {
+  const fillValue = data.header?.fill_value ?? -999;
+  const params = data.properties.parameter;
+  const dates = Object.keys(params.T2M).sort((a, b) => b.localeCompare(a));
+
+  return dates
+    .filter(
+      (d) =>
+        params.T2M[d] !== fillValue &&
+        params.ALLSKY_SFC_SW_DWN[d] !== fillValue,
+    )
+    .map((dateKey) => ({
+      date: dateKey,
+      temperature: params.T2M[dateKey],
+      tMax: params.T2M_MAX[dateKey],
+      tMin: params.T2M_MIN[dateKey],
+      solarIrradiance: params.ALLSKY_SFC_SW_DWN[dateKey],
+      windSpeed: params.WS2M[dateKey],
+      humidity: params.RH2M[dateKey],
+    }));
+}
+
+export async function fetchWeatherHistory(
+  latitude: number,
+  longitude: number,
+  days: number = 7,
+): Promise<WeatherDayData[]> {
+  const data = await fetchRawData(latitude, longitude, days);
+  return extractAllValidDays(data);
+}
