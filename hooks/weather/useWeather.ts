@@ -34,19 +34,23 @@ export function useWeather() {
         lat = currentLocation.coords.latitude;
         lon = currentLocation.coords.longitude;
 
-        try {
-          const reverse = await Location.reverseGeocodeAsync({
-            latitude: lat,
-            longitude: lon,
-          });
-          const first = reverse[0];
-          if (first?.city) {
-            city = first.city;
-          } else if (first?.subregion) {
-            city = first.subregion;
-          }
-        } catch {
-          // ignore reverse geocode errors
+        if (lat > 0) {
+          lat = DEFAULT_LAT;
+          lon = DEFAULT_LON;
+          city = "Brasília (simulador)";
+        } else {
+          try {
+            const reverse = await Location.reverseGeocodeAsync({
+              latitude: lat,
+              longitude: lon,
+            });
+            const first = reverse[0];
+            if (first?.city) {
+              city = first.city;
+            } else if (first?.subregion) {
+              city = first.subregion;
+            }
+          } catch {}
         }
       } else {
         city = "Brasília (padrão)";
