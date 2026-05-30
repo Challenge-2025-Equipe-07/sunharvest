@@ -73,7 +73,7 @@ export default function HomeScreen() {
   }, [weather, location, config]);
 
   return (
-    <View className="flex-1">
+    <View className="flex-1 pb-16">
       <StyledImage
         source={
           isNight
@@ -105,9 +105,11 @@ export default function HomeScreen() {
                 <MaterialIcons name="settings" size={20} color="white" />
               </Pressable>
             </Link>
-            <View className="w-10 h-10 rounded-full items-center justify-center overflow-hidden bg-white/20">
-              <MaterialIcons name="person" size={20} color="white" />
-            </View>
+            <Link href="/alerts" asChild>
+              <Pressable className="w-10 h-10 rounded-full items-center justify-center bg-white/15">
+                <MaterialIcons name="notifications" size={20} color="white" />
+              </Pressable>
+            </Link>
           </View>
 
           <View className="mt-4 px-5 gap-y-1">
@@ -272,7 +274,7 @@ export default function HomeScreen() {
                 </Link>
 
                 <View className="mt-2 px-1">
-                  <Text className="text-white/40 text-body-sm font-sans-light text-center">
+                  <Text className="text-white text-body-sm font-sans-light text-center">
                     Dados via NASA POWER (~50 km resolução)
                   </Text>
                 </View>
