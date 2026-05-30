@@ -180,3 +180,24 @@ export async function fetchWeatherHistory(
   const data = await fetchRawData(latitude, longitude, days);
   return extractAllValidDays(data);
 }
+
+export async function fetchExpectedIrradiance(
+  latitude: number,
+  longitude: number,
+): Promise<number | null> {
+  try {
+    const history = await fetchWeatherHistory(latitude, longitude, 14);
+
+    if (history.length < 2) return null;
+
+    const todayStr = toNasaDateFormat(new Date());
+    const pastDays = history.filter((day) => day.date !== todayStr);
+
+    if (pastDays.length === 0) return null;
+
+    const sum = pastDays.reduce((acc, day) => acc + day.solarIrradiance, 0);
+    return sum / pastDays.length;
+  } catch {
+    return null;
+  }
+}

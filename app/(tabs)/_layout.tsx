@@ -30,6 +30,16 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="energy"
+        options={{
+          title: "Energia",
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name="bolt" size={size} color={color} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
