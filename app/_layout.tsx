@@ -1,3 +1,4 @@
+import { AlertsProvider } from "@/providers/alerts/AlertsProvider";
 import {
   DMSans_300Light,
   DMSans_400Regular,
@@ -38,7 +39,7 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
-    <>
+    <AlertsProvider>
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
@@ -52,6 +53,6 @@ export default function RootLayout() {
         />
       </Stack>
       <StatusBar style="auto" />
-    </>
+    </AlertsProvider>
   );
 }

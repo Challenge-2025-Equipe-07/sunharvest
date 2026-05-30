@@ -1,5 +1,5 @@
 import { AlertCard } from "@/components/alerts/alert-card";
-import { useAlerts } from "@/hooks/alerts/use-alerts";
+import { useAlertsContext } from "@/providers/alerts/AlertsProvider";
 import { type FilterKey } from "@/types/alerts/alert.types";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
@@ -61,7 +61,7 @@ const filterChip = tv({
 
 export default function AlertsScreen() {
   const router = useRouter();
-  const { alerts, loading, error, acknowledge, refresh } = useAlerts();
+  const { alerts, loading, error, acknowledge, refresh } = useAlertsContext();
   const [activeFilter, setActiveFilter] = useState<FilterKey | null>(null);
 
   const filteredAlerts = useMemo(() => {

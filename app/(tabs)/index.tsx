@@ -6,6 +6,7 @@ import { SunSpinner } from "@/components/spinners/sun-spinner";
 import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
 import { useDayNight } from "@/hooks/time/use-day-night";
 import { useWeather } from "@/hooks/weather/use-weather";
+import { useAlertsContext } from "@/providers/alerts/AlertsProvider";
 import {
   calculateEstimateIrrigation,
   calculateEto,
@@ -42,6 +43,7 @@ const STORAGE_KEY = "sunharvest_farm_config";
 export default function HomeScreen() {
   const { weather, location, loading, error, refresh } = useWeather();
   const { value: config } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
+  const { alerts } = useAlertsContext();
   const [etoResult, setEtoResult] = useState<EtoResult | null>(null);
   const [farmResult, setFarmResult] = useState<FarmIrrigationResult | null>(
     null,
@@ -53,6 +55,18 @@ export default function HomeScreen() {
   );
 
   const { isNight, greeting } = useDayNight();
+
+  const unacknowledgedCriticalWarningCount = useMemo(() => {
+    return alerts.filter(
+      (a) =>
+        !a.acknowledged &&
+        (a.severity === "critical" || a.severity === "warning"),
+    ).length;
+  }, [alerts]);
+
+  const hasUnacknowledgedCritical = useMemo(() => {
+    return alerts.some((a) => !a.acknowledged && a.severity === "critical");
+  }, [alerts]);
 
   useEffect(() => {
     if (!weather || !location) return;
@@ -120,8 +134,17 @@ export default function HomeScreen() {
               </Pressable>
             </Link>
             <Link href="/alerts" asChild>
-              <Pressable className="w-10 h-10 rounded-full items-center justify-center bg-white/15">
+              <Pressable className="w-10 h-10 rounded-full items-center justify-center bg-white/15 relative">
                 <MaterialIcons name="notifications" size={20} color="white" />
+                {unacknowledgedCriticalWarningCount > 0 && (
+                  <View
+                    className={`absolute -top-1 -right-1 min-w-4.5 h-4.5 rounded-full items-center justify-center px-1 ${hasUnacknowledgedCritical ? "bg-error" : "bg-warning"}`}
+                  >
+                    <Text className="text-white text-[10px] font-sans-bold leading-none">
+                      {unacknowledgedCriticalWarningCount}
+                    </Text>
+                  </View>
+                )}
               </Pressable>
             </Link>
           </View>
