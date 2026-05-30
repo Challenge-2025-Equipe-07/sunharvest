@@ -6,7 +6,8 @@ import { useWeather } from "@/hooks/weather/use-weather";
 import {
   calculateEstimateIrrigation,
   calculateEto,
-  calculateFullIrrigation,
+  calculateFarmIrrigation,
+  toEtoResult,
 } from "@/services/irrigation/eto.service";
 import { fetchExpectedIrradiance } from "@/services/weather/weather.service";
 import {
@@ -50,11 +51,18 @@ export default function EnergyScreen() {
     };
 
     const etoBase = calculateEto(input);
-    const result = config
-      ? calculateFullIrrigation(etoBase.eto, weather.solarIrradiance, config)
-      : calculateEstimateIrrigation(etoBase.eto, weather.solarIrradiance);
-
-    setEtoResult(result);
+    if (config) {
+      const fResult = calculateFarmIrrigation(
+        etoBase.eto,
+        weather.solarIrradiance,
+        config,
+      );
+      setEtoResult(toEtoResult(fResult));
+    } else {
+      setEtoResult(
+        calculateEstimateIrrigation(etoBase.eto, weather.solarIrradiance),
+      );
+    }
   }, [weather, location, config]);
 
   useEffect(() => {

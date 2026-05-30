@@ -1,16 +1,14 @@
 import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
 import {
-  calculateEstimateIrrigation,
   calculateEto,
-  calculateFullIrrigation,
+  calculateFarmIrrigation,
 } from "@/services/irrigation/eto.service";
 import { fetchWeatherHistory } from "@/services/weather/weather.service";
 import {
-  CROP_OPTIONS,
   DEFAULT_FARM_CONFIG,
-  type EtoResult,
   type FarmConfig,
 } from "@/types/irrigation/eto.types";
+import type { FarmIrrigationResult } from "@/types/irrigation/plot.types";
 import type { WeatherDayData } from "@/types/weather/nasa-power.dto";
 import { getDayOfYearFromString } from "@/utils/date";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
@@ -33,12 +31,13 @@ export default function FarmScreen() {
     useAsyncStorage<FarmConfig>(STORAGE_KEY);
 
   const [history, setHistory] = useState<WeatherDayData[]>([]);
-  const [result, setResult] = useState<EtoResult | null>(null);
+  const [farmResult, setFarmResult] = useState<FarmIrrigationResult | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
 
   const activeConfig = config ?? DEFAULT_FARM_CONFIG;
   const isConfigured = !!config;
-  const crop = CROP_OPTIONS.find((c) => c.name === activeConfig.cropType);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -65,22 +64,20 @@ export default function FarmScreen() {
         };
 
         const etoBase = calculateEto(input);
-        const fullResult = isConfigured
-          ? calculateFullIrrigation(
-              etoBase.eto,
-              today.solarIrradiance,
-              activeConfig,
-            )
-          : calculateEstimateIrrigation(etoBase.eto, today.solarIrradiance);
+        const fullResult = calculateFarmIrrigation(
+          etoBase.eto,
+          today.solarIrradiance,
+          activeConfig,
+        );
 
-        setResult(fullResult);
+        setFarmResult(fullResult);
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      console.error("FarmScreen: failed to load weather/irrigation data", err);
     } finally {
       setLoading(false);
     }
-  }, [activeConfig, isConfigured]);
+  }, [activeConfig]);
 
   useEffect(() => {
     if (configLoaded) {
@@ -128,7 +125,7 @@ export default function FarmScreen() {
             </Pressable>
           )}
 
-          {result && (
+          {farmResult && (
             <View className="bg-white rounded-2xl p-5 gap-y-4 shadow-sm">
               <View className="flex-row items-center justify-between">
                 <Text className="text-heading-lg text-on-surface font-sans-medium">
@@ -136,22 +133,10 @@ export default function FarmScreen() {
                 </Text>
                 <View className="bg-primary/10 px-3 py-1 rounded-full">
                   <Text className="text-label-sm text-primary font-sans-medium">
-                    {crop?.name ?? activeConfig.cropType}
+                    {farmResult.plots.length} talh
+                    {farmResult.plots.length === 1 ? "ão" : "ões"}
                   </Text>
                 </View>
-              </View>
-
-              <View className="flex-row gap-x-3">
-                <MetricCard
-                  label="ETo"
-                  value={`${result.eto.toFixed(1)} mm`}
-                  icon="water"
-                />
-                <MetricCard
-                  label="ETc"
-                  value={`${result.etc.toFixed(1)} mm`}
-                  icon="grass"
-                />
               </View>
 
               <View className="bg-surface-variant/30 rounded-xl p-4 gap-y-2">
@@ -159,28 +144,60 @@ export default function FarmScreen() {
                   Recomendação
                 </Text>
                 <Text className="text-display-sm text-on-surface font-display">
-                  {result.irrigationMm.toFixed(1)} mm
+                  {farmResult.totals.totalLiters.toLocaleString("pt-BR")} L
                 </Text>
                 <Text className="text-body-sm text-on-surface-variant font-sans-light">
-                  {result.totalIrrigationLiters.toLocaleString("pt-BR")} L total
-                  {isConfigured
-                    ? ` (${activeConfig.areaHectares} ha)`
-                    : " (estimado 5 ha)"}
+                  {farmResult.totals.totalAreaHa.toFixed(1)} ha totais
                 </Text>
               </View>
 
               <View className="flex-row gap-x-3">
                 <MetricCard
                   label="Energia Solar"
-                  value={`${result.solarEnergyKwh.toFixed(1)} kWh`}
+                  value={`${farmResult.totals.solarEnergyKwh.toFixed(1)} kWh`}
                   icon="solar-power"
                 />
                 <MetricCard
                   label="Bomba"
-                  value={`${result.pumpRunHours.toFixed(1)} h`}
+                  value={`${farmResult.totals.totalPumpHours.toFixed(1)} h`}
                   icon="timer"
                 />
               </View>
+
+              {farmResult.plots.map((plot) => (
+                <View
+                  key={plot.plotId}
+                  className="bg-surface-variant/20 rounded-xl p-4 gap-y-3"
+                >
+                  <Text className="text-body-md text-on-surface font-sans-medium">
+                    {plot.plotName}
+                  </Text>
+                  <View className="flex-row gap-x-3">
+                    <MetricCard
+                      label="ETo"
+                      value={`${plot.eto.toFixed(1)} mm`}
+                      icon="water"
+                    />
+                    <MetricCard
+                      label="ETc"
+                      value={`${plot.etc.toFixed(1)} mm`}
+                      icon="grass"
+                    />
+                  </View>
+                  <View className="flex-row gap-x-3">
+                    <MetricCard
+                      label="Irrigação"
+                      value={`${plot.irrigationMm.toFixed(1)} mm`}
+                      icon="water-drop"
+                    />
+                    <MetricCard
+                      label="Volume"
+                      value={`${plot.totalIrrigationLiters.toLocaleString("pt-BR")} L`}
+                      icon="opacity"
+                    />
+                  </View>
+                </View>
+              ))}
             </View>
           )}
 

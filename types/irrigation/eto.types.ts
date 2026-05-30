@@ -1,3 +1,5 @@
+import type { PlotConfig } from "./plot.types";
+
 export type CropType = {
   name: string;
   kcMid: number;
@@ -12,9 +14,7 @@ export type SoilType = {
 };
 
 export type FarmConfig = {
-  cropType: string;
-  soilType: string;
-  areaHectares: number;
+  plots: PlotConfig[];
   irrigationEfficiency: number;
   solarPanelCapacityW: number;
   pumpPowerW: number;
@@ -80,9 +80,15 @@ export const SOIL_OPTIONS: SoilType[] = [
 ];
 
 export const DEFAULT_FARM_CONFIG: FarmConfig = {
-  cropType: "Milho",
-  soilType: "Franco",
-  areaHectares: 5,
+  plots: [
+    {
+      id: "default-plot",
+      name: "Talhão 1",
+      cropType: "Milho",
+      soilType: "Franco",
+      areaHectares: 5,
+    },
+  ],
   irrigationEfficiency: 85,
   solarPanelCapacityW: 3000,
   pumpPowerW: 1100,

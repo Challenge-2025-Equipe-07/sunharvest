@@ -9,13 +9,15 @@ import { useWeather } from "@/hooks/weather/use-weather";
 import {
   calculateEstimateIrrigation,
   calculateEto,
-  calculateFullIrrigation,
+  calculateFarmIrrigation,
+  toEtoResult,
 } from "@/services/irrigation/eto.service";
 import {
   DEFAULT_FARM_CONFIG,
   type EtoResult,
   type FarmConfig,
 } from "@/types/irrigation/eto.types";
+import type { FarmIrrigationResult } from "@/types/irrigation/plot.types";
 import { formatDateShort, getDayOfYearFromString } from "@/utils/date";
 import { getWeatherLabel } from "@/utils/weather";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
@@ -41,6 +43,9 @@ export default function HomeScreen() {
   const { weather, location, loading, error, refresh } = useWeather();
   const { value: config } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
   const [etoResult, setEtoResult] = useState<EtoResult | null>(null);
+  const [farmResult, setFarmResult] = useState<FarmIrrigationResult | null>(
+    null,
+  );
 
   const weatherLabel = useMemo(
     () => (weather ? getWeatherLabel(weather) : ""),
@@ -65,11 +70,20 @@ export default function HomeScreen() {
     };
 
     const etoBase = calculateEto(input);
-    const result = config
-      ? calculateFullIrrigation(etoBase.eto, weather.solarIrradiance, config)
-      : calculateEstimateIrrigation(etoBase.eto, weather.solarIrradiance);
-
-    setEtoResult(result);
+    if (config) {
+      const fResult = calculateFarmIrrigation(
+        etoBase.eto,
+        weather.solarIrradiance,
+        config,
+      );
+      setFarmResult(fResult);
+      setEtoResult(toEtoResult(fResult));
+    } else {
+      setFarmResult(null);
+      setEtoResult(
+        calculateEstimateIrrigation(etoBase.eto, weather.solarIrradiance),
+      );
+    }
   }, [weather, location, config]);
 
   return (
@@ -192,7 +206,11 @@ export default function HomeScreen() {
 
               {etoResult && (
                 <View className="mt-6">
-                  <IrrigationSummaryCard result={etoResult} />
+                  <IrrigationSummaryCard
+                    result={etoResult}
+                    totalAreaHa={farmResult?.totals.totalAreaHa}
+                    plotCount={farmResult?.plots.length}
+                  />
                 </View>
               )}
 

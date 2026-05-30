@@ -5,6 +5,11 @@ import {
   type EtoResult,
   type FarmConfig,
 } from "@/types/irrigation/eto.types";
+import type {
+  FarmIrrigationResult,
+  PlotConfig,
+  PlotIrrigationResult,
+} from "@/types/irrigation/plot.types";
 
 /**
  * Physical constants used throughout the Penman-Monteith calculations.
@@ -220,7 +225,7 @@ export function calculateEto(input: EtoInput): EtoResult {
 }
 
 /**
- * Full irrigation demand, energy and pumping calculation.
+ * Per-plot irrigation demand calculation.
  *
  * 1. Crop evapotranspiration under mid-season conditions:
  *    ETc = ETo × KcMid
@@ -233,49 +238,81 @@ export function calculateEto(input: EtoInput): EtoResult {
  * 3. Volume conversion:
  *    1 mm over 1 ha = 10 000 L
  *    — standard unit conversion.
- *
- * 4. Solar energy available to the panels:
- *    Solar irradiance [MJ m⁻² day⁻¹] → [kWh m⁻² day⁻¹] : divide by 3.6
- *    Daily energy [kWh] = kWh m⁻² day⁻¹ × panel_capacity [kW]
- *    — conversion factor: 1 kWh = 3.6 MJ (IEC standard).
- *
- * 5. Pump runtime:
- *    Empirical flow-rate estimate ≈ 7.5 L h⁻¹ per watt of pump power.
- *    This is a rough rule-of-thumb derived from small centrifugal / surface
- *    pump catalogues (e.g., Lorentz, Grundfos, Thebe solar lines).
- *    Hours = total_liters / (pump_power_W × 7.5 L h⁻¹ W⁻¹).
  */
 export function calculateFullIrrigation(
   baseEto: number,
-  solarRadiationMj: number,
-  config: FarmConfig,
-): EtoResult {
-  const crop = CROP_OPTIONS.find((c) => c.name === config.cropType);
+  plot: PlotConfig,
+  irrigationEfficiency: number,
+): PlotIrrigationResult {
+  const crop = CROP_OPTIONS.find((c) => c.name === plot.cropType);
   const kc = crop?.kcMid ?? 1.0;
   const etc = baseEto * kc;
 
-  const efficiency = config.irrigationEfficiency / 100;
+  const efficiency = irrigationEfficiency / 100;
   const irrigationMm = etc / efficiency;
   const irrigationLitersPerHa = irrigationMm * 10000;
-  const totalIrrigationLiters = irrigationLitersPerHa * config.areaHectares;
-
-  const solarIrradianceKwh = solarRadiationMj / 3.6;
-  const panelCapacityKw = config.solarPanelCapacityW / 1000;
-  const solarEnergyKwh = solarIrradianceKwh * panelCapacityKw;
-
-  const flowRateLph = config.pumpPowerW * 7.5;
-  const pumpRunHours =
-    flowRateLph > 0 ? totalIrrigationLiters / flowRateLph : 0;
+  const totalIrrigationLiters = irrigationLitersPerHa * plot.areaHectares;
 
   return {
+    plotId: plot.id,
+    plotName: plot.name,
     eto: baseEto,
     etc,
     irrigationMm,
     irrigationLitersPerHa,
     totalIrrigationLiters,
-    solarEnergyKwh,
-    pumpRunHours,
-    isEstimate: false,
+    areaHectares: plot.areaHectares,
+  };
+}
+
+/**
+ * Farm-wide irrigation calculation: loops all plots, computes shared
+ * solar energy and total pump hours from aggregated totals.
+ */
+export function calculateFarmIrrigation(
+  baseEto: number,
+  solarRadiationMj: number,
+  farmConfig: FarmConfig,
+): FarmIrrigationResult {
+  const plotResults = farmConfig.plots.map((plot) =>
+    calculateFullIrrigation(baseEto, plot, farmConfig.irrigationEfficiency),
+  );
+
+  const totalAreaHa = plotResults.reduce((sum, p) => sum + p.areaHectares, 0);
+  const totalLiters = plotResults.reduce(
+    (sum, p) => sum + p.totalIrrigationLiters,
+    0,
+  );
+
+  const solarIrradianceKwh = solarRadiationMj / 3.6;
+  const panelCapacityKw = farmConfig.solarPanelCapacityW / 1000;
+  const solarEnergyKwh = solarIrradianceKwh * panelCapacityKw;
+
+  const flowRateLph = farmConfig.pumpPowerW * 7.5;
+  const totalPumpHours = flowRateLph > 0 ? totalLiters / flowRateLph : 0;
+
+  return {
+    plots: plotResults,
+    totals: {
+      totalAreaHa,
+      totalLiters,
+      totalPumpHours,
+      solarEnergyKwh,
+    },
+  };
+}
+
+export function toEtoResult(farmResult: FarmIrrigationResult): EtoResult {
+  const summary = farmResult.plots[0];
+  return {
+    eto: summary?.eto ?? 0,
+    etc: summary?.etc ?? 0,
+    irrigationMm: summary?.irrigationMm ?? 0,
+    irrigationLitersPerHa: summary?.irrigationLitersPerHa ?? 0,
+    totalIrrigationLiters: farmResult.totals.totalLiters,
+    solarEnergyKwh: farmResult.totals.solarEnergyKwh,
+    pumpRunHours: farmResult.totals.totalPumpHours,
+    isEstimate: true,
     details: {
       delta: 0,
       gamma: 0,
@@ -289,17 +326,15 @@ export function calculateFullIrrigation(
 }
 
 /**
- * Convenience wrapper that runs `calculateFullIrrigation` with the
- * built-in `DEFAULT_FARM_CONFIG`.
+ * Convenience wrapper that runs `calculateFarmIrrigation` with the
+ * built-in `DEFAULT_FARM_CONFIG` and returns a legacy `EtoResult`.
  */
 export function calculateEstimateIrrigation(
   baseEto: number,
   solarRadiationMj: number,
 ): EtoResult {
-  return calculateFullIrrigation(
-    baseEto,
-    solarRadiationMj,
-    DEFAULT_FARM_CONFIG,
+  return toEtoResult(
+    calculateFarmIrrigation(baseEto, solarRadiationMj, DEFAULT_FARM_CONFIG),
   );
 }
 

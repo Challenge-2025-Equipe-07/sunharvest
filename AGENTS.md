@@ -118,6 +118,12 @@ src/
 - Usar `useLocalSearchParams<>()` com tipo genérico
 - Usar `Link` e `router.push()` com tipagem
 
+### Error Handling
+
+- **NUNCA silenciar erros com `catch { /* ignore */ }` — sempre usar `console.error`** com contexto descritivo
+- Exemplo: `catch (err) { console.error("FarmScreen: falha ao carregar dados climáticos", err); }`
+- Isso aplica-se a todos os blocos `try/catch`, chamadas de API, parsing de JSON, etc.
+
 ### AsyncStorage
 
 - Usar pelo menos uma vez (ex: preferências do usuário, cache de última fazenda selecionada, onboarding flag)

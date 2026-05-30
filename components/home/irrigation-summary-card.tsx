@@ -1,6 +1,6 @@
 import { FrostedPill } from "@/components/home/frosted-pill";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { EtoResult } from "@/types/irrigation/eto.types";
+import type { IrrigationSummaryCardProps } from "@/types/irrigation/irrigation-summary.types";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -9,11 +9,11 @@ import { withUniwind } from "uniwind";
 
 const StyledLinearGradient = withUniwind(LinearGradient);
 
-type IrrigationSummaryCardProps = {
-  result: EtoResult;
-};
-
-export function IrrigationSummaryCard({ result }: IrrigationSummaryCardProps) {
+export function IrrigationSummaryCard({
+  result,
+  totalAreaHa,
+  plotCount,
+}: IrrigationSummaryCardProps) {
   const recommendation =
     result.irrigationMm > 0
       ? `Irrigue ${result.irrigationMm.toFixed(1)} mm`
@@ -62,6 +62,12 @@ export function IrrigationSummaryCard({ result }: IrrigationSummaryCardProps) {
           {result.etc > 0 && (
             <Text className="text-white/60 text-body-sm font-sans-light">
               ETc: {result.etc.toFixed(1)} mm/dia (ETo × Kc)
+            </Text>
+          )}
+          {plotCount !== undefined && totalAreaHa !== undefined && (
+            <Text className="text-white/60 text-body-sm font-sans-light">
+              {plotCount} talh{plotCount === 1 ? "ão" : "ões"},{" "}
+              {totalAreaHa.toFixed(1)} ha
             </Text>
           )}
         </View>

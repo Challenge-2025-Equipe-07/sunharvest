@@ -1,6 +1,7 @@
+import { Tooltip } from "@/components/ui/tooltip";
 import type { NumberFieldGroupProps } from "@/types/settings/settings.types";
-import { Controller } from "react-hook-form";
 import type { FieldValues, Path } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import { Text, TextInput, View } from "react-native";
 import { Label } from "./label";
 
@@ -17,7 +18,16 @@ export function NumberFieldGroup<T extends FieldValues>({
           name={key as Path<T>}
           render={({ field: { onChange, value } }) => (
             <View className="gap-y-1.5">
-              <Label>{field.label}</Label>
+              <View className="flex-row items-center gap-x-2">
+                <Label>{field.label}</Label>
+                {field.description && (
+                  <Tooltip
+                    title={field.label}
+                    content={field.description}
+                    iconColor="#a0a0a0"
+                  />
+                )}
+              </View>
               <View className="flex-row items-center bg-white rounded-xl border border-outline px-4">
                 <TextInput
                   value={value ?? ""}

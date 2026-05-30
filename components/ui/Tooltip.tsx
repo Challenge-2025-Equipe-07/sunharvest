@@ -11,9 +11,10 @@ import {
 type TooltipProps = {
   title: string;
   content: string;
+  iconColor?: string;
 };
 
-export function Tooltip({ title, content }: TooltipProps) {
+export function Tooltip({ title, content, iconColor }: TooltipProps) {
   const [visible, setVisible] = useState(false);
 
   return (
@@ -22,7 +23,7 @@ export function Tooltip({ title, content }: TooltipProps) {
         <MaterialIcons
           name="info-outline"
           size={18}
-          color="rgba(255,255,255,0.7)"
+          color={iconColor ?? "rgba(255,255,255,0.7)"}
         />
       </Pressable>
 

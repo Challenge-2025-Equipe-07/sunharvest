@@ -1,3 +1,6 @@
+import { NumberFieldGroup } from "@/components/settings/number-field-group";
+import { PlotList } from "@/components/settings/plot-list";
+import { Section } from "@/components/settings/section";
 import {
   SOLAR_FIELDS,
   STORAGE_KEY,
@@ -5,11 +8,10 @@ import {
 } from "@/constants/settings/settings";
 import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
 import {
-  CROP_OPTIONS,
   DEFAULT_FARM_CONFIG,
-  SOIL_OPTIONS,
   type FarmConfig,
 } from "@/types/irrigation/eto.types";
+import type { PlotConfig } from "@/types/irrigation/plot.types";
 import {
   settingsFormSchema,
   type SettingsFormData,
@@ -17,27 +19,22 @@ import {
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
-import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { Pressable, ScrollView, Text, View } from "react-native";
-
-import { Label } from "@/components/settings/label";
-import { NumberFieldGroup } from "@/components/settings/number-field-group";
-import { Section } from "@/components/settings/section";
 
 export default function SettingsScreen() {
   const {
-    value: stored,
+    value: storedRaw,
     setValue: saveToStorage,
     loaded,
   } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
 
+  const [plots, setPlots] = useState<PlotConfig[]>(DEFAULT_FARM_CONFIG.plots);
+
   const { control, handleSubmit, watch, reset } = useForm<SettingsFormData>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
-      cropType: DEFAULT_FARM_CONFIG.cropType,
-      soilType: DEFAULT_FARM_CONFIG.soilType,
-      areaHectares: "",
       irrigationEfficiency: "",
       solarPanelCapacityW: "",
       pumpPowerW: "",
@@ -47,11 +44,13 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     if (!loaded) return;
-    const config = stored ?? DEFAULT_FARM_CONFIG;
+    const config = storedRaw ?? DEFAULT_FARM_CONFIG;
+
+    setPlots(
+      config.plots.length > 0 ? config.plots : DEFAULT_FARM_CONFIG.plots,
+    );
+
     reset({
-      cropType: config.cropType,
-      soilType: config.soilType,
-      areaHectares: config.areaHectares > 0 ? String(config.areaHectares) : "",
       irrigationEfficiency:
         config.irrigationEfficiency > 0
           ? String(config.irrigationEfficiency)
@@ -64,13 +63,11 @@ export default function SettingsScreen() {
       altitudeMeters:
         config.altitudeMeters > 0 ? String(config.altitudeMeters) : "",
     });
-  }, [stored, loaded, reset]);
+  }, [storedRaw, loaded, reset]);
 
   function onSubmit(data: SettingsFormData) {
     const config: FarmConfig = {
-      cropType: data.cropType,
-      soilType: data.soilType,
-      areaHectares: data.areaHectares ? Number(data.areaHectares) : 0,
+      plots: plots.length > 0 ? plots : DEFAULT_FARM_CONFIG.plots,
       irrigationEfficiency: data.irrigationEfficiency
         ? Number(data.irrigationEfficiency)
         : 0,
@@ -83,21 +80,20 @@ export default function SettingsScreen() {
     saveToStorage(config);
   }
 
-  const areaHectares = watch("areaHectares");
   const irrigationEfficiency = watch("irrigationEfficiency");
   const solarPanelCapacityW = watch("solarPanelCapacityW");
   const pumpPowerW = watch("pumpPowerW");
   const altitudeMeters = watch("altitudeMeters");
 
-  const allFilled =
-    areaHectares &&
-    irrigationEfficiency &&
-    solarPanelCapacityW &&
-    pumpPowerW &&
-    altitudeMeters;
+  const allScalarsFilled =
+    irrigationEfficiency && solarPanelCapacityW && pumpPowerW && altitudeMeters;
+
+  const hasEmptyPlotArea = plots.some((p) => p.areaHectares <= 0);
+  const showDefaultBanner =
+    !allScalarsFilled || plots.length === 0 || hasEmptyPlotArea;
 
   return (
-    <View className="flex-1 bg-surface">
+    <View className="flex-1 bg-surface pb-12">
       <View className="pt-14 px-5 pb-4 flex-row items-center justify-between bg-white">
         <Pressable onPress={() => router.back()} className="p-2 -ml-2">
           <MaterialIcons name="arrow-back" size={24} color="#1a1a1a" />
@@ -113,7 +109,7 @@ export default function SettingsScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        {!allFilled && (
+        {showDefaultBanner && (
           <View className="bg-warning/15 rounded-2xl p-4 mb-5 flex-row items-start gap-x-2.5">
             <MaterialIcons name="info" size={18} color="#d4a373" />
             <View className="flex-1 gap-y-1">
@@ -130,71 +126,24 @@ export default function SettingsScreen() {
         )}
 
         <View className="gap-y-5">
-          <Section title="Cultura e Solo">
-            <Label> tipo de cultura</Label>
-            <Controller
-              control={control}
-              name="cropType"
-              render={({ field: { value, onChange } }) => (
-                <View className="flex-row flex-wrap gap-2">
-                  {CROP_OPTIONS.map((crop) => (
-                    <Pressable
-                      key={crop.name}
-                      onPress={() => onChange(crop.name)}
-                      className={`px-4 py-2.5 rounded-xl border ${
-                        value === crop.name
-                          ? "bg-primary border-primary"
-                          : "bg-white border-outline"
-                      }`}
-                    >
-                      <Text
-                        className={`text-body-md font-sans-medium ${
-                          value === crop.name ? "text-white" : "text-on-surface"
-                        }`}
-                      >
-                        {crop.name}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            />
-
-            <Label>Tipo de solo</Label>
-            <Controller
-              control={control}
-              name="soilType"
-              render={({ field: { value, onChange } }) => (
-                <View className="flex-row flex-wrap gap-2">
-                  {SOIL_OPTIONS.map((soil) => (
-                    <Pressable
-                      key={soil.name}
-                      onPress={() => onChange(soil.name)}
-                      className={`px-4 py-2.5 rounded-xl border ${
-                        value === soil.name
-                          ? "bg-primary border-primary"
-                          : "bg-white border-outline"
-                      }`}
-                    >
-                      <Text
-                        className={`text-body-md font-sans-medium ${
-                          value === soil.name ? "text-white" : "text-on-surface"
-                        }`}
-                      >
-                        {soil.name}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            />
+          <Section
+            title="Talhões"
+            description="Configure até 5 talhões independentes, cada um com sua cultura, solo e área. O app calcula a necessidade hídrica de cada talhão separadamente e soma os volumes."
+          >
+            <PlotList plots={plots} onChange={setPlots} />
           </Section>
 
-          <Section title="Talhão">
+          <Section
+            title="Talhão"
+            description="Parâmetros gerais que afetam todos os talhões: como o sistema aplica a água e as condições atmosféricas da localização."
+          >
             <NumberFieldGroup fields={TALHAO_FIELDS} control={control} />
           </Section>
 
-          <Section title="Energia Solar">
+          <Section
+            title="Energia Solar"
+            description="Infraestrutura compartilhada entre todos os talhões: potência dos painéis fotovoltaicos e da bomba solar, usados para calcular energia disponível e tempo de irrigação."
+          >
             <NumberFieldGroup fields={SOLAR_FIELDS} control={control} />
           </Section>
         </View>
