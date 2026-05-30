@@ -1,30 +1,33 @@
+import { CurvedBottomTabs } from "@/components/ui/curved-bottom-tabs";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Tabs } from "expo-router";
 
 export default function TabLayout() {
   return (
     <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: "#2d6a4f",
-        tabBarInactiveTintColor: "#a0a0a0",
-        tabBarStyle: { backgroundColor: "#fff", borderTopColor: "#e5e5e5" },
-      }}
+      tabBar={(props) => (
+        <CurvedBottomTabs
+          {...props}
+          gradients={["#2d6a4f", "#1b4332"]}
+          labelColor="#ffffff"
+        />
+      )}
+      screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: "Início",
-          headerShown: false,
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="home" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="farm"
+        name="farm/index"
         options={{
           title: "Fazenda",
-          headerShown: false,
+          tabBarLabel: "Fazenda",
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="eco" size={size} color={color} />
           ),
@@ -34,7 +37,6 @@ export default function TabLayout() {
         name="energy"
         options={{
           title: "Energia",
-          headerShown: false,
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="bolt" size={size} color={color} />
           ),
