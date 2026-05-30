@@ -10,7 +10,7 @@ type InputTextProps = {
   error?: string;
 };
 
-export default function InputText({
+export function InputText({
   label,
   value,
   onChangeText,
@@ -38,9 +38,7 @@ export default function InputText({
           borderColor: error ? "#d64545" : "#d4ddd6",
         }}
       />
-      {error ? (
-        <Text className="text-body-sm text-error">{error}</Text>
-      ) : null}
+      {error ? <Text className="text-body-sm text-error">{error}</Text> : null}
     </View>
   );
 }

@@ -22,11 +22,7 @@ type CtaButtonProps = {
   className?: string;
 };
 
-export default function CtaButton({
-  label,
-  onPress,
-  className,
-}: CtaButtonProps) {
+export function CtaButton({ label, onPress, className }: CtaButtonProps) {
   const neonProgress = useSharedValue(0);
 
   useEffect(() => {

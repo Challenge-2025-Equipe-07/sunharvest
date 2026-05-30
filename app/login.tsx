@@ -1,4 +1,4 @@
-import SunSpinner from "@/components/spinners/sun-spinner";
+import { SunSpinner } from "@/components/spinners/sun-spinner";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LinearGradient } from "expo-linear-gradient";
@@ -16,9 +16,9 @@ import {
   View,
 } from "react-native";
 import { z } from "zod";
-import Button from "../components/buttons/button";
-import InputText from "../components/inputs/input-text";
-import { useAsyncStorage } from "../hooks/storage/useAsyncStorage";
+import { Button } from "../components/buttons/button";
+import { InputText } from "../components/inputs/input-text";
+import { useAsyncStorage } from "../hooks/storage/use-async-storage";
 
 const loginSchema = z.object({
   email: z.string().min(1, "E-mail é obrigatório").email("E-mail inválido"),

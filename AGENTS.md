@@ -106,6 +106,12 @@ src/
 - **Zod apenas para DTOs** — validação de payloads de API (request/response). Para qualquer outro tipo, usar `type` puro
 - Schemas Zod em `types/<module>/<name>.dto.ts` — exportar schema + tipo inferido (`z.infer<typeof schema>`)
 
+### Exports
+
+- **SEMPRE usar named exports** (`export function ComponentName`) em componentes reutilizáveis
+- **NUNCA usar `export default`** em `components/`, `hooks/`, `services/`, `types/`, `utils/`, `constants/`
+- `export default` é permitido apenas em páginas do Expo Router (`app/`) por exigência do framework
+
 ### Expo Router
 
 - **URL params** quando fizer sentido (ex: `farm/[id].tsx`, `alerts/[alertId].tsx`)
@@ -115,7 +121,7 @@ src/
 ### AsyncStorage
 
 - Usar pelo menos uma vez (ex: preferências do usuário, cache de última fazenda selecionada, onboarding flag)
-- Acessar via hook dedicado em `hooks/storage/useAsyncStorage.tsx`
+- Acessar via hook dedicado em `hooks/storage/use-async-storage.tsx`
 
 ### Styling — Uniwind (Tailwind v4)
 
@@ -190,15 +196,15 @@ const button = tv({
 
 ## Naming Conventions
 
-| Item      | Padrão                           | Exemplo                              |
-| --------- | -------------------------------- | ------------------------------------ |
-| Hook      | `use<Feature>.tsx`               | `hooks/pump/usePumpHealth.tsx`       |
-| Type      | `<name>.types.ts`                | `types/irrigation/eto.types.ts`      |
-| Constant  | `<name>.ts` (UPPER_SNAKE values) | `constants/irrigation/thresholds.ts` |
-| Provider  | `<Name>Provider.tsx`             | `providers/farm/FarmProvider.tsx`    |
-| Service   | `<name>.service.ts`              | `services/pump/pump.service.ts`      |
-| Component | PascalCase `.tsx`                | `components/pump/PumpStatusCard.tsx` |
-| Page      | kebab-case (Expo Router)         | `app/(tabs)/alerts.tsx`              |
+| Item      | Padrão                           | Exemplo                                |
+| --------- | -------------------------------- | -------------------------------------- |
+| Hook      | `use<Feature>.tsx`               | `hooks/pump/usePumpHealth.tsx`         |
+| Type      | `<name>.types.ts`                | `types/irrigation/eto.types.ts`        |
+| Constant  | `<name>.ts` (UPPER_SNAKE values) | `constants/irrigation/thresholds.ts`   |
+| Provider  | `<Name>Provider.tsx`             | `providers/farm/FarmProvider.tsx`      |
+| Service   | `<name>.service.ts`              | `services/pump/pump.service.ts`        |
+| Component | kebab-case `.tsx`                | `components/pump/pump-status-card.tsx` |
+| Page      | kebab-case (Expo Router)         | `app/(tabs)/alerts.tsx`                |
 
 ---
 

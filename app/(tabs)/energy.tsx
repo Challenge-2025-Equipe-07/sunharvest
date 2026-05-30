@@ -1,8 +1,8 @@
-import { EnergyDetailView } from "@/components/energy/EnergyDetailView";
-import SunSpinner from "@/components/spinners/sun-spinner";
-import { useAsyncStorage } from "@/hooks/storage/useAsyncStorage";
-import { useSolarForecast } from "@/hooks/weather/useSolarForecast";
-import { useWeather } from "@/hooks/weather/useWeather";
+import { EnergyDetailView } from "@/components/energy/energy-detail-view";
+import { SunSpinner } from "@/components/spinners/sun-spinner";
+import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
+import { useSolarForecast } from "@/hooks/weather/use-solar-forecast";
+import { useWeather } from "@/hooks/weather/use-weather";
 import {
   calculateEstimateIrrigation,
   calculateEto,
@@ -17,12 +17,7 @@ import {
 import { getDayOfYearFromString } from "@/utils/date";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useEffect, useState } from "react";
-import {
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 
 const STORAGE_KEY = "sunharvest_farm_config";
 
@@ -114,11 +109,7 @@ export default function EnergyScreen() {
             </View>
           ) : error ? (
             <View className="flex-1 items-center justify-center py-20 px-8 gap-y-4">
-              <MaterialIcons
-                name="cloud-off"
-                size={48}
-                color="#a0a0a0"
-              />
+              <MaterialIcons name="cloud-off" size={48} color="#a0a0a0" />
               <Text className="text-on-surface text-body-md text-center font-sans-medium">
                 {error}
               </Text>
@@ -136,9 +127,7 @@ export default function EnergyScreen() {
                 config?.solarPanelCapacityW ??
                 DEFAULT_FARM_CONFIG.solarPanelCapacityW
               }
-              pumpPowerW={
-                config?.pumpPowerW ?? DEFAULT_FARM_CONFIG.pumpPowerW
-              }
+              pumpPowerW={config?.pumpPowerW ?? DEFAULT_FARM_CONFIG.pumpPowerW}
               isEstimate={etoResult.isEstimate}
               latitude={location?.latitude ?? -15.78}
               longitude={location?.longitude ?? -47.93}

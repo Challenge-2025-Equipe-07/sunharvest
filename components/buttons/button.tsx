@@ -36,7 +36,7 @@ type ButtonProps = {
   className?: string;
 };
 
-export default function Button({
+export function Button({
   label,
   onPress,
   variant = "primary",
@@ -52,7 +52,11 @@ export default function Button({
     >
       <Text
         className={`font-sans-bold ${
-          variant === "tertiary" ? "text-primary" : variant === "secondary" ? "text-primary" : "text-on-surface"
+          variant === "tertiary"
+            ? "text-primary"
+            : variant === "secondary"
+              ? "text-primary"
+              : "text-on-surface"
         } ${size === "sm" ? "text-body-sm" : size === "lg" ? "text-heading-md" : "text-body-md"}`}
       >
         {label}

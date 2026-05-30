@@ -1,5 +1,5 @@
-import { SolarForecastStrip } from "@/components/home/SolarForecastStrip";
-import { Callout } from "@/components/ui/Callout";
+import { SolarForecastStrip } from "@/components/home/solar-forecast-strip";
+import { Callout } from "@/components/ui/callout";
 import { BRAZILIAN_FARM_SOLAR_INDEX } from "@/constants/irrigation/solar-index";
 import { calculateEnergySufficiency } from "@/services/irrigation/eto.service";
 import type { SolarForecastDay } from "@/types/weather/forecast.dto";

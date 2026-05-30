@@ -1,11 +1,11 @@
-import { FrostedPill } from "@/components/home/FrostedPill";
-import { InfoCard } from "@/components/home/InfoCard";
-import { IrrigationSummaryCard } from "@/components/home/IrrigationSummaryCard";
-import { SolarIrradianceCard } from "@/components/home/SolarIrradianceCard";
-import SunSpinner from "@/components/spinners/sun-spinner";
-import { useAsyncStorage } from "@/hooks/storage/useAsyncStorage";
-import { useDayNight } from "@/hooks/time/useDayNight";
-import { useWeather } from "@/hooks/weather/useWeather";
+import { FrostedPill } from "@/components/home/frosted-pill";
+import { InfoCard } from "@/components/home/info-card";
+import { IrrigationSummaryCard } from "@/components/home/irrigation-summary-card";
+import { SolarIrradianceCard } from "@/components/home/solar-irradiance-card";
+import { SunSpinner } from "@/components/spinners/sun-spinner";
+import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
+import { useDayNight } from "@/hooks/time/use-day-night";
+import { useWeather } from "@/hooks/weather/use-weather";
 import {
   calculateEstimateIrrigation,
   calculateEto,

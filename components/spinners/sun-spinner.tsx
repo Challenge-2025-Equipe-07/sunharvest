@@ -13,10 +13,7 @@ type SunSpinnerProps = {
   color?: string;
 };
 
-export default function SunSpinner({
-  className,
-  color = "white",
-}: SunSpinnerProps) {
+export function SunSpinner({ className, color = "white" }: SunSpinnerProps) {
   const rotation = useSharedValue(0);
 
   useEffect(() => {

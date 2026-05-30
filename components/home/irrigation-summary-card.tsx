@@ -1,5 +1,5 @@
-import { FrostedPill } from "@/components/home/FrostedPill";
-import { Tooltip } from "@/components/ui/Tooltip";
+import { FrostedPill } from "@/components/home/frosted-pill";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { EtoResult } from "@/types/irrigation/eto.types";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { BlurView } from "expo-blur";

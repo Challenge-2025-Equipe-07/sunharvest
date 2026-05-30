@@ -1,5 +1,5 @@
-import CtaButton from "@/components/buttons/cta-button";
-import SunSpinner from "@/components/spinners/sun-spinner";
+import { CtaButton } from "@/components/buttons/cta-button";
+import { SunSpinner } from "@/components/spinners/sun-spinner";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";

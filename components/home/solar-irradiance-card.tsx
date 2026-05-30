@@ -1,8 +1,8 @@
-import { SolarForecastStrip } from "@/components/home/SolarForecastStrip";
-import SunSpinner from "@/components/spinners/sun-spinner";
-import { Callout } from "@/components/ui/Callout";
+import { SolarForecastStrip } from "@/components/home/solar-forecast-strip";
+import { SunSpinner } from "@/components/spinners/sun-spinner";
+import { Callout } from "@/components/ui/callout";
 import { BRAZILIAN_FARM_SOLAR_INDEX } from "@/constants/irrigation/solar-index";
-import { useSolarForecast } from "@/hooks/weather/useSolarForecast";
+import { useSolarForecast } from "@/hooks/weather/use-solar-forecast";
 import { calculateEnergySufficiency } from "@/services/irrigation/eto.service";
 import { fetchExpectedIrradiance } from "@/services/weather/weather.service";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
