@@ -195,7 +195,20 @@ export default function HomeScreen() {
               )}
 
               <View className="mt-6 mx-5 gap-y-3">
-                <SolarIrradianceCard value={weather.solarIrradiance} />
+                <SolarIrradianceCard
+                  value={weather.solarIrradiance}
+                  date={weather.date}
+                  solarEnergyKwh={etoResult?.solarEnergyKwh ?? 0}
+                  pumpRunHours={etoResult?.pumpRunHours ?? 0}
+                  solarPanelCapacityW={
+                    config?.solarPanelCapacityW ??
+                    DEFAULT_FARM_CONFIG.solarPanelCapacityW
+                  }
+                  pumpPowerW={
+                    config?.pumpPowerW ?? DEFAULT_FARM_CONFIG.pumpPowerW
+                  }
+                  isEstimate={etoResult?.isEstimate ?? true}
+                />
 
                 <View className="flex-row gap-x-3">
                   <View className="flex-1">

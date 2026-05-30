@@ -67,8 +67,16 @@ export const CROP_OPTIONS: CropType[] = [
 export const SOIL_OPTIONS: SoilType[] = [
   { name: "Arenoso", infiltrationRate: "high", waterHoldingCapacity: "low" },
   { name: "Argiloso", infiltrationRate: "low", waterHoldingCapacity: "high" },
-  { name: "Franco", infiltrationRate: "medium", waterHoldingCapacity: "medium" },
-  { name: "Silto-argiloso", infiltrationRate: "medium", waterHoldingCapacity: "medium" },
+  {
+    name: "Franco",
+    infiltrationRate: "medium",
+    waterHoldingCapacity: "medium",
+  },
+  {
+    name: "Silto-argiloso",
+    infiltrationRate: "medium",
+    waterHoldingCapacity: "medium",
+  },
 ];
 
 export const DEFAULT_FARM_CONFIG: FarmConfig = {
@@ -76,7 +84,7 @@ export const DEFAULT_FARM_CONFIG: FarmConfig = {
   soilType: "Franco",
   areaHectares: 5,
   irrigationEfficiency: 85,
-  solarPanelCapacityW: 1000,
-  pumpPowerW: 500,
+  solarPanelCapacityW: 3000,
+  pumpPowerW: 1100,
   altitudeMeters: 500,
 };
