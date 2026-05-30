@@ -1,3 +1,8 @@
+import {
+  SOLAR_FIELDS,
+  STORAGE_KEY,
+  TALHAO_FIELDS,
+} from "@/constants/settings/settings";
 import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
 import {
   CROP_OPTIONS,
@@ -5,114 +10,84 @@ import {
   SOIL_OPTIONS,
   type FarmConfig,
 } from "@/types/irrigation/eto.types";
+import {
+  settingsFormSchema,
+  type SettingsFormData,
+} from "@/types/settings/settings.dto";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
-const STORAGE_KEY = "sunharvest_farm_config";
-
-type FormField = {
-  label: string;
-  placeholder: string;
-  suffix?: string;
-  keyboard?: "default" | "numeric";
-};
-
-const TALHAO_FIELDS: Record<string, FormField> = {
-  areaHectares: {
-    label: "Área do talhão",
-    placeholder: "Ex: 5",
-    suffix: "ha",
-    keyboard: "numeric",
-  },
-  irrigationEfficiency: {
-    label: "Eficiência de irrigação",
-    placeholder: "Ex: 85",
-    suffix: "%",
-    keyboard: "numeric",
-  },
-  altitudeMeters: {
-    label: "Altitude da fazenda",
-    placeholder: "Ex: 500",
-    suffix: "m",
-    keyboard: "numeric",
-  },
-};
-
-const SOLAR_FIELDS: Record<string, FormField> = {
-  solarPanelCapacityW: {
-    label: "Capacidade dos painéis",
-    placeholder: "Ex: 3000",
-    suffix: "W",
-    keyboard: "numeric",
-  },
-  pumpPowerW: {
-    label: "Potência da bomba",
-    placeholder: "Ex: 1100",
-    suffix: "W",
-    keyboard: "numeric",
-  },
-};
+import { Label } from "@/components/settings/label";
+import { NumberFieldGroup } from "@/components/settings/number-field-group";
+import { Section } from "@/components/settings/section";
 
 export default function SettingsScreen() {
   const {
     value: stored,
-    setValue,
+    setValue: saveToStorage,
     loaded,
   } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
 
-  const [cropType, setCropType] = useState(DEFAULT_FARM_CONFIG.cropType);
-  const [soilType, setSoilType] = useState(DEFAULT_FARM_CONFIG.soilType);
-  const [areaHectares, setAreaHectares] = useState("");
-  const [irrigationEfficiency, setIrrigationEfficiency] = useState("");
-  const [solarPanelCapacityW, setSolarPanelCapacityW] = useState("");
-  const [pumpPowerW, setPumpPowerW] = useState("");
-  const [altitudeMeters, setAltitudeMeters] = useState("");
+  const { control, handleSubmit, watch, reset } = useForm<SettingsFormData>({
+    resolver: zodResolver(settingsFormSchema),
+    defaultValues: {
+      cropType: DEFAULT_FARM_CONFIG.cropType,
+      soilType: DEFAULT_FARM_CONFIG.soilType,
+      areaHectares: "",
+      irrigationEfficiency: "",
+      solarPanelCapacityW: "",
+      pumpPowerW: "",
+      altitudeMeters: "",
+    },
+  });
 
   useEffect(() => {
     if (!loaded) return;
     const config = stored ?? DEFAULT_FARM_CONFIG;
-    setCropType(config.cropType);
-    setSoilType(config.soilType);
-    setAreaHectares(config.areaHectares > 0 ? String(config.areaHectares) : "");
-    setIrrigationEfficiency(
-      config.irrigationEfficiency > 0
-        ? String(config.irrigationEfficiency)
-        : "",
-    );
-    setSolarPanelCapacityW(
-      config.solarPanelCapacityW > 0 ? String(config.solarPanelCapacityW) : "",
-    );
-    setPumpPowerW(config.pumpPowerW > 0 ? String(config.pumpPowerW) : "");
-    setAltitudeMeters(
-      config.altitudeMeters > 0 ? String(config.altitudeMeters) : "",
-    );
-  }, [stored, loaded]);
+    reset({
+      cropType: config.cropType,
+      soilType: config.soilType,
+      areaHectares: config.areaHectares > 0 ? String(config.areaHectares) : "",
+      irrigationEfficiency:
+        config.irrigationEfficiency > 0
+          ? String(config.irrigationEfficiency)
+          : "",
+      solarPanelCapacityW:
+        config.solarPanelCapacityW > 0
+          ? String(config.solarPanelCapacityW)
+          : "",
+      pumpPowerW: config.pumpPowerW > 0 ? String(config.pumpPowerW) : "",
+      altitudeMeters:
+        config.altitudeMeters > 0 ? String(config.altitudeMeters) : "",
+    });
+  }, [stored, loaded, reset]);
 
-  function handleSave() {
+  function onSubmit(data: SettingsFormData) {
     const config: FarmConfig = {
-      cropType,
-      soilType,
-      areaHectares: areaHectares ? Number(areaHectares) : 0,
-      irrigationEfficiency: irrigationEfficiency
-        ? Number(irrigationEfficiency)
+      cropType: data.cropType,
+      soilType: data.soilType,
+      areaHectares: data.areaHectares ? Number(data.areaHectares) : 0,
+      irrigationEfficiency: data.irrigationEfficiency
+        ? Number(data.irrigationEfficiency)
         : 0,
-      solarPanelCapacityW: solarPanelCapacityW
-        ? Number(solarPanelCapacityW)
+      solarPanelCapacityW: data.solarPanelCapacityW
+        ? Number(data.solarPanelCapacityW)
         : 0,
-      pumpPowerW: pumpPowerW ? Number(pumpPowerW) : 0,
-      altitudeMeters: altitudeMeters ? Number(altitudeMeters) : 0,
+      pumpPowerW: data.pumpPowerW ? Number(data.pumpPowerW) : 0,
+      altitudeMeters: data.altitudeMeters ? Number(data.altitudeMeters) : 0,
     };
-    setValue(config);
+    saveToStorage(config);
   }
 
-  const isPartiallyFilled =
-    areaHectares ||
-    irrigationEfficiency ||
-    solarPanelCapacityW ||
-    pumpPowerW ||
-    altitudeMeters;
+  const areaHectares = watch("areaHectares");
+  const irrigationEfficiency = watch("irrigationEfficiency");
+  const solarPanelCapacityW = watch("solarPanelCapacityW");
+  const pumpPowerW = watch("pumpPowerW");
+  const altitudeMeters = watch("altitudeMeters");
 
   const allFilled =
     areaHectares &&
@@ -157,85 +132,75 @@ export default function SettingsScreen() {
         <View className="gap-y-5">
           <Section title="Cultura e Solo">
             <Label> tipo de cultura</Label>
-            <View className="flex-row flex-wrap gap-2">
-              {CROP_OPTIONS.map((crop) => (
-                <Pressable
-                  key={crop.name}
-                  onPress={() => setCropType(crop.name)}
-                  className={`px-4 py-2.5 rounded-xl border ${
-                    cropType === crop.name
-                      ? "bg-primary border-primary"
-                      : "bg-white border-outline"
-                  }`}
-                >
-                  <Text
-                    className={`text-body-md font-sans-medium ${
-                      cropType === crop.name ? "text-white" : "text-on-surface"
-                    }`}
-                  >
-                    {crop.name}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <Controller
+              control={control}
+              name="cropType"
+              render={({ field: { value, onChange } }) => (
+                <View className="flex-row flex-wrap gap-2">
+                  {CROP_OPTIONS.map((crop) => (
+                    <Pressable
+                      key={crop.name}
+                      onPress={() => onChange(crop.name)}
+                      className={`px-4 py-2.5 rounded-xl border ${
+                        value === crop.name
+                          ? "bg-primary border-primary"
+                          : "bg-white border-outline"
+                      }`}
+                    >
+                      <Text
+                        className={`text-body-md font-sans-medium ${
+                          value === crop.name ? "text-white" : "text-on-surface"
+                        }`}
+                      >
+                        {crop.name}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            />
 
             <Label>Tipo de solo</Label>
-            <View className="flex-row flex-wrap gap-2">
-              {SOIL_OPTIONS.map((soil) => (
-                <Pressable
-                  key={soil.name}
-                  onPress={() => setSoilType(soil.name)}
-                  className={`px-4 py-2.5 rounded-xl border ${
-                    soilType === soil.name
-                      ? "bg-primary border-primary"
-                      : "bg-white border-outline"
-                  }`}
-                >
-                  <Text
-                    className={`text-body-md font-sans-medium ${
-                      soilType === soil.name ? "text-white" : "text-on-surface"
-                    }`}
-                  >
-                    {soil.name}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <Controller
+              control={control}
+              name="soilType"
+              render={({ field: { value, onChange } }) => (
+                <View className="flex-row flex-wrap gap-2">
+                  {SOIL_OPTIONS.map((soil) => (
+                    <Pressable
+                      key={soil.name}
+                      onPress={() => onChange(soil.name)}
+                      className={`px-4 py-2.5 rounded-xl border ${
+                        value === soil.name
+                          ? "bg-primary border-primary"
+                          : "bg-white border-outline"
+                      }`}
+                    >
+                      <Text
+                        className={`text-body-md font-sans-medium ${
+                          value === soil.name ? "text-white" : "text-on-surface"
+                        }`}
+                      >
+                        {soil.name}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            />
           </Section>
 
           <Section title="Talhão">
-            <NumberFieldGroup
-              fields={TALHAO_FIELDS}
-              values={{
-                areaHectares,
-                irrigationEfficiency,
-                altitudeMeters,
-              }}
-              setters={{
-                areaHectares: setAreaHectares,
-                irrigationEfficiency: setIrrigationEfficiency,
-                altitudeMeters: setAltitudeMeters,
-              }}
-            />
+            <NumberFieldGroup fields={TALHAO_FIELDS} control={control} />
           </Section>
 
           <Section title="Energia Solar">
-            <NumberFieldGroup
-              fields={SOLAR_FIELDS}
-              values={{
-                solarPanelCapacityW,
-                pumpPowerW,
-              }}
-              setters={{
-                solarPanelCapacityW: setSolarPanelCapacityW,
-                pumpPowerW: setPumpPowerW,
-              }}
-            />
+            <NumberFieldGroup fields={SOLAR_FIELDS} control={control} />
           </Section>
         </View>
 
         <Pressable
-          onPress={handleSave}
+          onPress={handleSubmit(onSubmit)}
           className="mt-8 bg-primary rounded-2xl h-14 items-center justify-center"
         >
           <Text className="text-white text-body-lg font-sans-medium">
@@ -244,65 +209,5 @@ export default function SettingsScreen() {
         </Pressable>
       </ScrollView>
     </View>
-  );
-}
-
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <View className="bg-white rounded-2xl p-5 gap-y-4 shadow-sm">
-      <Text className="text-heading-lg text-on-surface font-sans-medium">
-        {title}
-      </Text>
-      {children}
-    </View>
-  );
-}
-
-function Label({ children }: { children: string }) {
-  return (
-    <Text className="text-label-sm text-on-surface-variant font-sans-medium uppercase">
-      {children}
-    </Text>
-  );
-}
-
-type NumberFieldGroupProps = {
-  fields: Record<string, FormField>;
-  values: Record<string, string>;
-  setters: Record<string, (v: string) => void>;
-};
-
-function NumberFieldGroup({ fields, values, setters }: NumberFieldGroupProps) {
-  return (
-    <>
-      {Object.entries(fields).map(([key, field]) => (
-        <View key={key} className="gap-y-1.5">
-          <Label>{field.label}</Label>
-          <View className="flex-row items-center bg-white rounded-xl border border-outline px-4">
-            <TextInput
-              value={values[key] ?? ""}
-              onChangeText={setters[key]}
-              placeholder={field.placeholder}
-              keyboardType={
-                field.keyboard === "numeric" ? "numeric" : "default"
-              }
-              className="flex-1 h-12 text-body-lg text-on-surface font-sans"
-              placeholderTextColor="#a0a0a0"
-            />
-            {field.suffix && (
-              <Text className="text-body-md text-on-surface-variant font-sans-light ml-2">
-                {field.suffix}
-              </Text>
-            )}
-          </View>
-        </View>
-      ))}
-    </>
   );
 }
