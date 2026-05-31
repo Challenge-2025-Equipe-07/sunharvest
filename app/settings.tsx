@@ -1,6 +1,8 @@
+import { IrrigationEfficiencyGuide } from "@/components/settings/irrigation-efficiency-guide";
 import { NumberFieldGroup } from "@/components/settings/number-field-group";
 import { PlotList } from "@/components/settings/plot-list";
 import { Section } from "@/components/settings/section";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import {
   SOLAR_FIELDS,
   STORAGE_KEY,
@@ -16,10 +18,11 @@ import {
   settingsFormSchema,
   type SettingsFormData,
 } from "@/types/settings/settings.dto";
+import type { BottomSheetMethods } from "@/types/ui/bottom-sheet.types";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
@@ -29,6 +32,8 @@ export default function SettingsScreen() {
     setValue: saveToStorage,
     loaded,
   } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
+
+  const sheetRef = useRef<BottomSheetMethods>(null);
 
   const [plots, setPlots] = useState<PlotConfig[]>(DEFAULT_FARM_CONFIG.plots);
 
@@ -140,6 +145,14 @@ export default function SettingsScreen() {
             description="Parâmetros gerais que afetam todos os talhões: como o sistema aplica a água e as condições atmosféricas da localização."
           >
             <NumberFieldGroup fields={TALHAO_FIELDS} control={control} />
+            <Pressable
+              onPress={() => sheetRef.current?.expand()}
+              className="mt-3 self-start"
+            >
+              <Text className="text-body-sm text-primary font-sans-medium">
+                Como descobrir a eficiência do meu sistema?
+              </Text>
+            </Pressable>
           </Section>
 
           <Section
@@ -159,6 +172,10 @@ export default function SettingsScreen() {
           </Text>
         </Pressable>
       </ScrollView>
+
+      <BottomSheet ref={sheetRef} snapPoints={["75%"]}>
+        <IrrigationEfficiencyGuide />
+      </BottomSheet>
     </View>
   );
 }
