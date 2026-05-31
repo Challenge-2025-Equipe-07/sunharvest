@@ -24,6 +24,7 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
+import type { SubmitErrorHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
@@ -72,7 +73,7 @@ export default function SettingsScreen() {
     });
   }, [storedRaw, loaded, reset]);
 
-  function onSubmit(data: SettingsFormData) {
+  async function onSubmit(data: SettingsFormData) {
     const config: FarmConfig = {
       plots: plots.length > 0 ? plots : DEFAULT_FARM_CONFIG.plots,
       irrigationEfficiency: data.irrigationEfficiency
@@ -84,8 +85,16 @@ export default function SettingsScreen() {
       pumpPowerW: data.pumpPowerW ? Number(data.pumpPowerW) : 0,
       altitudeMeters: data.altitudeMeters ? Number(data.altitudeMeters) : 0,
     };
-    saveToStorage(config);
+    try {
+      await saveToStorage(config);
+    } catch (err) {
+      console.error("SettingsScreen: falha ao salvar configurações", err);
+    }
   }
+
+  const onError: SubmitErrorHandler<SettingsFormData> = (errors) => {
+    console.error("SettingsScreen: validação falhou", errors);
+  };
 
   const irrigationEfficiency = watch("irrigationEfficiency");
   const solarPanelCapacityW = watch("solarPanelCapacityW");
@@ -115,7 +124,7 @@ export default function SettingsScreen() {
 
       <ScrollView
         className="flex-1 px-5 pt-4 pb-8"
-        keyboardShouldPersistTaps="handled"
+        keyboardShouldPersistTaps="always"
         keyboardDismissMode="on-drag"
       >
         {showDefaultBanner && (
@@ -174,7 +183,15 @@ export default function SettingsScreen() {
         </View>
 
         <Pressable
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => {
+            console.log("SettingsScreen: botão Salvar pressionado");
+            handleSubmit(onSubmit, onError)().catch((err) => {
+              console.error("SettingsScreen: erro inesperado no submit", err);
+            });
+          }}
+          onPressIn={() => {
+            console.log("SettingsScreen: onPressIn no botão Salvar");
+          }}
           className="mt-8 bg-primary rounded-2xl h-14 items-center justify-center"
         >
           <Text className="text-white text-body-lg font-sans-medium">

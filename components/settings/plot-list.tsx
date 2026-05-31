@@ -1,14 +1,9 @@
+import { MAX_PLOTS } from "@/constants/settings/plot-limits";
 import type { PlotConfig } from "@/types/irrigation/plot.types";
+import type { PlotListProps } from "@/types/settings/plot-list.types";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Pressable, Text, View } from "react-native";
 import { PlotEditor } from "./plot-editor";
-
-type PlotListProps = {
-  plots: PlotConfig[];
-  onChange: (plots: PlotConfig[]) => void;
-};
-
-const MAX_PLOTS = 5;
 
 export function PlotList({ plots, onChange }: PlotListProps) {
   function updatePlot(index: number, updated: PlotConfig) {
