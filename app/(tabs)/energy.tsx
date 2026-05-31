@@ -4,8 +4,8 @@ import {
   EnergyDetailLastUpdated,
   EnergyDetailMainValue,
   EnergyDetailPerformance,
-  EnergyDetailProgressBar,
   EnergyDetailSettingsLink,
+  EnergyDetailSolarGauge,
   EnergyDetailSufficiency,
   EnergyDetailView,
 } from "@/components/energy/energy-detail-view";
@@ -65,25 +65,38 @@ function EnergyScreenContent() {
             style={StyleSheet.absoluteFillObject}
           />
         </MaskedView>
-        <View className="absolute top-0 left-0 right-0 pt-14 px-5 flex-row items-center justify-between">
-          <View>
-            <Text className="text-heading-lg text-white font-sans-bold">
-              Energia Solar
-            </Text>
-            <Text className="text-body-sm text-white/70 font-sans-light">
-              Irrigação e painéis fotovoltaicos
-            </Text>
+        <View className="absolute top-0 left-0 right-0 pt-14 px-5 h-full">
+          <View className="flex-row items-center justify-between">
+            <View>
+              <Text className="text-heading-lg text-white font-sans-bold">
+                Energia Solar
+              </Text>
+              <Text className="text-body-sm text-white/70 font-sans-light">
+                Irrigação e painéis fotovoltaicos
+              </Text>
+            </View>
+            <Link href="/settings" asChild>
+              <Pressable className="w-10 h-10 rounded-full items-center justify-center bg-white/25">
+                <MaterialIcons name="settings" size={20} color="white" />
+              </Pressable>
+            </Link>
           </View>
-          <Link href="/settings" asChild>
-            <Pressable className="w-10 h-10 rounded-full items-center justify-center bg-white/25">
-              <MaterialIcons name="settings" size={20} color="white" />
-            </Pressable>
-          </Link>
+          {weather && (
+            <>
+              <View className="mt-8">
+                <EnergyDetailHeader />
+              </View>
+              <View className="mt-4">
+                <EnergyDetailLastUpdated />
+                <EnergyDetailMainValue />
+              </View>
+            </>
+          )}
         </View>
       </View>
 
       <ScrollView
-        className="flex-1"
+        className="flex-1 pt-8"
         refreshControl={
           <RefreshControl
             refreshing={loading}
@@ -92,7 +105,7 @@ function EnergyScreenContent() {
           />
         }
       >
-        <View className="px-5 pb-8 gap-y-4">
+        <View className="px-5 pb-22 gap-y-4 ">
           {loading && !weather ? (
             <View className="flex-1 items-center justify-center py-20">
               <SunSpinner />
@@ -112,10 +125,7 @@ function EnergyScreenContent() {
             </View>
           ) : weather ? (
             <EnergyDetailView>
-              <EnergyDetailHeader />
-              <EnergyDetailLastUpdated />
-              <EnergyDetailMainValue />
-              <EnergyDetailProgressBar />
+              <EnergyDetailSolarGauge />
               <EnergyDetailPerformance />
               <EnergyDetailSufficiency />
               <EnergyDetailForecast />

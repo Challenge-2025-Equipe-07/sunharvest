@@ -1,5 +1,6 @@
 import { SolarForecastStrip } from "@/components/home/solar-forecast-strip";
 import { Callout } from "@/components/ui/callout";
+import { SOLAR_STATUS_LABELS } from "@/constants/energy/solar-thresholds";
 import { BRAZILIAN_FARM_SOLAR_INDEX } from "@/constants/irrigation/solar-index";
 import { useEnergyDetail } from "@/providers/energy/energy-detail-provider";
 import { calculateEnergySufficiency } from "@/services/irrigation/eto.service";
@@ -14,25 +15,25 @@ export function EnergyDetailView({ children }: EnergyDetailViewProps) {
 }
 
 export function EnergyDetailHeader() {
-  const { status, statusStyle } = useEnergyDetail();
+  const { status } = useEnergyDetail();
 
   return (
     <View className="flex-row items-center justify-between">
       <View className="flex-row items-center gap-x-2">
-        <View className="w-10 h-10 rounded-full items-center justify-center bg-[#2d6a4f]/12">
-          <MaterialIcons name="wb-sunny" size={22} color="#2d6a4f" />
+        <View className="w-10 h-10 rounded-full items-center justify-center bg-white/15">
+          <MaterialIcons name="wb-sunny" size={22} color="white" />
         </View>
         <View>
-          <Text className="text-label-sm text-on-surface-variant font-sans-medium uppercase">
+          <Text className="text-label-sm font-sans-medium uppercase text-white">
             Irradiância Solar
           </Text>
-          <Text className="text-body-sm text-on-surface-variant font-sans-light">
+          <Text className="text-body-sm font-sans-light text-white/70">
             Radiação incidente na superfície
           </Text>
         </View>
       </View>
-      <View className={`px-3 py-1 rounded-full ${statusStyle.bg}`}>
-        <Text className={`text-label-sm font-sans-medium ${statusStyle.text}`}>
+      <View className="px-3 py-1 rounded-full bg-white/20">
+        <Text className="text-label-sm font-sans-medium text-white">
           {status}
         </Text>
       </View>
@@ -44,9 +45,9 @@ export function EnergyDetailLastUpdated() {
   const { date } = useEnergyDetail();
 
   return (
-    <View className="flex-row items-center gap-x-1">
-      <MaterialIcons name="schedule" size={12} color="#a0a0a0" />
-      <Text className="text-label-sm text-on-surface-variant font-sans-light">
+    <View className="flex-row items-center gap-x-1 mb-2">
+      <MaterialIcons name="schedule" size={12} color="white" />
+      <Text className="text-label-sm text-white font-sans-light">
         Atualizado em {formatDateShort(date)}
       </Text>
     </View>
@@ -57,33 +58,100 @@ export function EnergyDetailMainValue() {
   const { irradiance, unit } = useEnergyDetail();
 
   return (
-    <View className="flex-row items-baseline gap-x-2">
-      <Text className="text-display-lg text-on-surface font-sans-bold">
+    <View className="flex-row items-start gap-x-2">
+      <Text className="text-white text-display-2xl font-sans-bold">
         {irradiance.toFixed(1)}
       </Text>
-      <Text className="text-body-lg text-on-surface-variant font-sans">
-        {unit}
-      </Text>
+      <Text className="text-white/70 text-sans font-sans mt-2">{unit}</Text>
     </View>
   );
 }
 
-export function EnergyDetailProgressBar() {
-  const { irradiance, statusStyle } = useEnergyDetail();
+export function EnergyDetailSolarGauge() {
+  const { irradiance, status, statusStyle, statusLevel } = useEnergyDetail();
 
-  const progressWidth =
-    `${Math.min((irradiance / 30) * 100, 100)}%` as `${number}%`;
+  const segments = [
+    {
+      label: SOLAR_STATUS_LABELS.LOW,
+      level: 1 as const,
+      height: "h-3" as const,
+      range: "≤10",
+    },
+    {
+      label: SOLAR_STATUS_LABELS.MODERATE,
+      level: 2 as const,
+      height: "h-4" as const,
+      range: "11–15",
+    },
+    {
+      label: SOLAR_STATUS_LABELS.GOOD,
+      level: 3 as const,
+      height: "h-5" as const,
+      range: "16–20",
+    },
+    {
+      label: SOLAR_STATUS_LABELS.EXCELLENT,
+      level: 4 as const,
+      height: "h-6" as const,
+      range: ">20",
+    },
+  ];
 
   return (
-    <View className="flex-row items-center gap-x-1.5">
-      <View className="h-1.5 flex-1 rounded-full overflow-hidden bg-gray-100">
-        <View
-          className={`h-full rounded-full ${statusStyle.bar}`}
-          style={{ width: progressWidth }}
-        />
+    <View className="gap-y-3">
+      <View className="gap-y-1">
+        <Text className="text-heading-lg text-on-surface font-sans-medium">
+          Índice Solar
+        </Text>
+        <Text className="text-body-sm text-on-surface-variant font-sans-light">
+          Radiação solar incidente em MJ/m² por dia. Quanto mais alto, mais
+          energia disponível para os painéis fotovoltaicos.
+        </Text>
       </View>
-      <Text className="text-label-sm text-on-surface-variant font-sans-light">
-        {Math.round((irradiance / 30) * 100)}%
+      <View className="gap-y-2">
+        <View className="flex-row items-end gap-x-1.5">
+          {segments.map((segment) => {
+            const isFilled = segment.level <= statusLevel;
+            return (
+              <View
+                key={segment.label}
+                className={`flex-1 rounded-t-md ${segment.height} ${
+                  isFilled ? statusStyle.bar : "bg-gray-200"
+                }`}
+              />
+            );
+          })}
+        </View>
+        <View className="flex-row justify-between">
+          {segments.map((segment) => {
+            const isActive = segment.level === statusLevel;
+            return (
+              <View key={segment.label} className="items-center flex-1">
+                <Text
+                  className={`text-xs ${
+                    isActive
+                      ? "text-foreground font-sans-medium"
+                      : "text-gray-400 font-sans-light"
+                  }`}
+                >
+                  {segment.label}
+                </Text>
+                <Text
+                  className={`text-xs ${
+                    isActive
+                      ? "text-foreground font-sans-light"
+                      : "text-gray-400 font-sans-light"
+                  }`}
+                >
+                  {segment.range} MJ/m²
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+      <Text className="text-label-sm text-on-surface-variant font-sans-light text-center">
+        {irradiance.toFixed(1)} MJ/m² · {status}
       </Text>
     </View>
   );

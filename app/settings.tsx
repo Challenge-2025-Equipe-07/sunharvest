@@ -94,14 +94,16 @@ export default function SettingsScreen() {
 
   return (
     <View className="flex-1 bg-surface pb-12">
-      <View className="pt-14 px-5 pb-4 flex-row items-center justify-between bg-white">
-        <Pressable onPress={() => router.back()} className="p-2 -ml-2">
-          <MaterialIcons name="arrow-back" size={24} color="#1a1a1a" />
+      <View className="pt-14 px-5 pb-4 flex-row items-center gap-x-3">
+        <Pressable
+          onPress={() => router.back()}
+          className="w-10 h-10 rounded-full bg-surface-variant items-center justify-center"
+        >
+          <MaterialIcons name="arrow-back" size={20} color="#2d6a4f" />
         </Pressable>
         <Text className="text-heading-xl text-on-surface font-sans-medium">
           Configurações da Fazenda
         </Text>
-        <View className="w-8" />
       </View>
 
       <ScrollView

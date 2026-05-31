@@ -17,6 +17,7 @@ export type EnergyDetailContextValue = {
   date: string;
   status: string;
   statusStyle: StatusStyle;
+  statusLevel: 1 | 2 | 3 | 4;
   expectedIrradiance: number | null;
   solarEnergyKwh: number;
   pumpRunHours: number;

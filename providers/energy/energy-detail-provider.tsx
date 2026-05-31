@@ -1,7 +1,6 @@
 import { ENERGY_STORAGE_KEY } from "@/constants/energy/energy-storage";
 import { DEFAULT_LAT, DEFAULT_LON } from "@/constants/weather/default-location";
 import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
-import { useDayNight } from "@/hooks/time/use-day-night";
 import { useSolarForecast } from "@/hooks/weather/use-solar-forecast";
 import { useWeather } from "@/hooks/weather/use-weather";
 import {
@@ -21,6 +20,11 @@ import {
   type FarmConfig,
 } from "@/types/irrigation/eto.types";
 import { getDayOfYearFromString } from "@/utils/date";
+import {
+  getSolarLevel,
+  getSolarStatus,
+  getStatusStyle,
+} from "@/utils/energy/solar-status";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const EnergyDetailContext = createContext<EnergyDetailContextValue | null>(
@@ -35,44 +39,6 @@ export function useEnergyDetail(): EnergyDetailContextValue {
   return ctx;
 }
 
-function getSolarStatus(value: number): string {
-  if (value > 20) return "Excelente";
-  if (value > 15) return "Bom";
-  if (value > 10) return "Moderado";
-  return "Baixo";
-}
-
-function getStatusStyle(
-  value: number,
-): EnergyDetailContextValue["statusStyle"] {
-  if (value > 20) {
-    return {
-      bg: "bg-[#2d6a4f]/10",
-      text: "text-[#2d6a4f]",
-      bar: "bg-[#2d6a4f]",
-    };
-  }
-  if (value > 15) {
-    return {
-      bg: "bg-[#40916c]/10",
-      text: "text-[#40916c]",
-      bar: "bg-[#40916c]",
-    };
-  }
-  if (value > 10) {
-    return {
-      bg: "bg-[#d4a373]/10",
-      text: "text-[#d4a373]",
-      bar: "bg-[#d4a373]",
-    };
-  }
-  return {
-    bg: "bg-[#e63946]/10",
-    text: "text-[#e63946]",
-    bar: "bg-[#e63946]",
-  };
-}
-
 export function EnergyDetailProvider({ children }: EnergyDetailProviderProps) {
   const { weather, location, loading, error, refresh } = useWeather();
   const { value: config } = useAsyncStorage<FarmConfig>(ENERGY_STORAGE_KEY);
@@ -80,8 +46,6 @@ export function EnergyDetailProvider({ children }: EnergyDetailProviderProps) {
   const [expectedIrradiance, setExpectedIrradiance] = useState<number | null>(
     null,
   );
-
-  const { isNight } = useDayNight();
 
   const { forecast, loading: forecastLoading } = useSolarForecast(
     location?.latitude ?? DEFAULT_LAT,
@@ -145,6 +109,7 @@ export function EnergyDetailProvider({ children }: EnergyDetailProviderProps) {
       date: weather?.date ?? "",
       status: getSolarStatus(weather?.solarIrradiance ?? 0),
       statusStyle: getStatusStyle(weather?.solarIrradiance ?? 0),
+      statusLevel: getSolarLevel(weather?.solarIrradiance ?? 0),
       expectedIrradiance,
       solarEnergyKwh: etoResult?.solarEnergyKwh ?? 0,
       pumpRunHours: etoResult?.pumpRunHours ?? 0,
