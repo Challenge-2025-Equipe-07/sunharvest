@@ -177,8 +177,9 @@ export async function fetchWeatherHistory(
   longitude: number,
   days: number = 7,
 ): Promise<WeatherDayData[]> {
-  const data = await fetchRawData(latitude, longitude, days);
-  return extractAllValidDays(data);
+  const data = await fetchRawData(latitude, longitude, days * 2);
+  const allValid = extractAllValidDays(data);
+  return allValid.slice(0, days);
 }
 
 export async function fetchExpectedIrradiance(

@@ -1,4 +1,9 @@
+import { MetricCard } from "@/components/farm/metric-card";
+import { StatItem } from "@/components/farm/stat-item";
+import { WeatherDayRow } from "@/components/farm/weather-day-row";
+import { SunSpinner } from "@/components/spinners/sun-spinner";
 import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
+import { useDayNight } from "@/hooks/time/use-day-night";
 import {
   calculateEto,
   calculateFarmIrrigation,
@@ -12,12 +17,17 @@ import type { FarmIrrigationResult } from "@/types/irrigation/plot.types";
 import type { WeatherDayData } from "@/types/weather/nasa-power.dto";
 import { getDayOfYearFromString } from "@/utils/date";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { router } from "expo-router";
+import MaskedView from "@react-native-masked-view/masked-view";
+import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
+import { Link, router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
+  Image,
   Pressable,
   RefreshControl,
   ScrollView,
+  StyleSheet,
   Text,
   View,
 } from "react-native";
@@ -35,6 +45,8 @@ export default function FarmScreen() {
     null,
   );
   const [loading, setLoading] = useState(true);
+
+  const { isNight } = useDayNight();
 
   const activeConfig = config ?? DEFAULT_FARM_CONFIG;
   const isConfigured = !!config;
@@ -86,27 +98,112 @@ export default function FarmScreen() {
   }, [configLoaded, load]);
 
   return (
-    <View className="flex-1 bg-surface">
-      <View className="pt-14 px-5 pb-4 bg-white flex-row items-center justify-between">
-        <Text className="text-heading-xl text-on-surface font-sans-medium">
-          Fazenda
-        </Text>
-        <Pressable onPress={() => router.push("/settings")}>
-          <MaterialIcons name="settings" size={24} color="#1a1a1a" />
-        </Pressable>
-      </View>
-
+    <View className="flex-1 bg-surface pb-30">
       <ScrollView
         className="flex-1"
         refreshControl={
           <RefreshControl
             refreshing={loading}
             onRefresh={load}
-            tintColor="#2d6a4f"
+            tintColor="#d4a373"
           />
         }
       >
-        <View className="px-5 pt-4 pb-8 gap-y-5">
+        {farmResult && (
+          <>
+            <View className="h-100 rounded-b-xl overflow-hidden">
+              <MaskedView
+                className="flex-1"
+                maskElement={
+                  <BlurView
+                    intensity={20}
+                    style={StyleSheet.absoluteFillObject}
+                  />
+                }
+              >
+                <Image
+                  source={
+                    isNight
+                      ? require("../../../assets/plantation-bg-night.png")
+                      : require("../../../assets/plantation-bg.jpg")
+                  }
+                  className="w-full h-full"
+                  resizeMode="cover"
+                />
+                <LinearGradient
+                  colors={["rgba(0,0,0,0.5)", "rgba(0,0,0,0.1)"]}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </MaskedView>
+              <View className="absolute top-0 left-0 right-0 pt-14 px-5 flex-row items-center justify-between">
+                <Pressable
+                  onPress={() => router.back()}
+                  className="w-10 h-10 rounded-full items-center justify-center bg-white/25"
+                >
+                  <MaterialIcons name="arrow-back" size={20} color="white" />
+                </Pressable>
+                <Link href="/settings" asChild>
+                  <Pressable className="w-10 h-10 rounded-full items-center justify-center bg-white/25">
+                    <MaterialIcons name="settings" size={20} color="white" />
+                  </Pressable>
+                </Link>
+              </View>
+            </View>
+
+            <View className="px-5 -mt-10">
+              <View className="bg-white rounded-3xl p-6 shadow-sm gap-y-4">
+                <View className="flex-row items-start justify-between">
+                  <View className="flex-1">
+                    <Text className="text-heading-xl text-on-surface font-sans-medium">
+                      Fazenda Boa Vista
+                    </Text>
+                    <View className="flex-row items-center gap-x-1 mt-1">
+                      <MaterialIcons
+                        name="location-on"
+                        size={14}
+                        color="#40916c"
+                      />
+                      <Text className="text-body-sm text-on-surface-variant font-sans-light">
+                        Brasília, DF
+                      </Text>
+                    </View>
+                  </View>
+                  <View className="bg-primary/10 px-3 py-1 rounded-full self-start">
+                    <Text className="text-label-sm text-primary font-sans-medium">
+                      {farmResult.plots.length} talh
+                      {farmResult.plots.length === 1 ? "ão" : "ões"}
+                    </Text>
+                  </View>
+                </View>
+
+                <View className="flex-row gap-x-4">
+                  <View className="flex-1 gap-y-3">
+                    <StatItem
+                      label="Área Total"
+                      value={`${farmResult.totals.totalAreaHa.toFixed(1)} ha`}
+                    />
+                    <StatItem
+                      label="Energia Solar"
+                      value={`${farmResult.totals.solarEnergyKwh.toFixed(1)} kWh`}
+                    />
+                  </View>
+                  <View className="flex-1 gap-y-3">
+                    <StatItem
+                      label="Irrigação Hoje"
+                      value={`${farmResult.totals.totalLiters.toLocaleString("pt-BR")} L`}
+                    />
+                    <StatItem
+                      label="Tempo Bomba"
+                      value={`${farmResult.totals.totalPumpHours.toFixed(1)} h`}
+                    />
+                  </View>
+                </View>
+              </View>
+            </View>
+          </>
+        )}
+
+        <View className={`px-5 ${farmResult ? "pt-6" : "pt-4"} pb-8 gap-y-5`}>
           {!isConfigured && (
             <Pressable
               onPress={() => router.push("/settings")}
@@ -143,7 +240,7 @@ export default function FarmScreen() {
                 <Text className="text-label-sm text-on-surface-variant font-sans-medium uppercase">
                   Recomendação
                 </Text>
-                <Text className="text-display-sm text-on-surface font-display">
+                <Text className="text-display-sm text-on-surface font-sans-bold">
                   {farmResult.totals.totalLiters.toLocaleString("pt-BR")} L
                 </Text>
                 <Text className="text-body-sm text-on-surface-variant font-sans-light">
@@ -212,52 +309,13 @@ export default function FarmScreen() {
             </View>
 
             {history.length === 0 && loading ? (
-              <Text className="text-body-md text-on-surface-variant font-sans-light text-center py-4">
-                Carregando...
-              </Text>
+              <View className="items-center py-4">
+                <SunSpinner color="black" />
+              </View>
             ) : (
               <View className="gap-y-2">
                 {history.map((day) => (
-                  <View
-                    key={day.date}
-                    className="flex-row items-center py-3 border-b border-outline/30 last:border-b-0"
-                  >
-                    <View className="w-20">
-                      <Text className="text-body-sm text-on-surface-variant font-sans-light">
-                        {formatDate(day.date)}
-                      </Text>
-                    </View>
-                    <View className="flex-1 flex-row items-center gap-x-1">
-                      <MaterialIcons
-                        name="thermostat"
-                        size={14}
-                        color="#40916c"
-                      />
-                      <Text className="text-body-md text-on-surface font-sans-medium">
-                        {Math.round(day.temperature)}°C
-                      </Text>
-                    </View>
-                    <View className="flex-1 flex-row items-center gap-x-1">
-                      <MaterialIcons
-                        name="wb-sunny"
-                        size={14}
-                        color="#d4a373"
-                      />
-                      <Text className="text-body-md text-on-surface font-sans">
-                        {day.solarIrradiance.toFixed(1)}
-                      </Text>
-                    </View>
-                    <View className="flex-1 flex-row items-center gap-x-1">
-                      <MaterialIcons
-                        name="water-drop"
-                        size={14}
-                        color="#4a90e2"
-                      />
-                      <Text className="text-body-md text-on-surface font-sans">
-                        {Math.round(day.humidity)}%
-                      </Text>
-                    </View>
-                  </View>
+                  <WeatherDayRow key={day.date} day={day} />
                 ))}
               </View>
             )}
@@ -266,34 +324,4 @@ export default function FarmScreen() {
       </ScrollView>
     </View>
   );
-}
-
-function MetricCard({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon: keyof typeof MaterialIcons.glyphMap;
-}) {
-  return (
-    <View className="flex-1 bg-surface-variant/30 rounded-xl p-3 gap-y-2">
-      <View className="flex-row items-center gap-x-1.5">
-        <MaterialIcons name={icon} size={14} color="#40916c" />
-        <Text className="text-label-sm text-on-surface-variant font-sans-light">
-          {label}
-        </Text>
-      </View>
-      <Text className="text-heading-lg text-on-surface font-sans-medium">
-        {value}
-      </Text>
-    </View>
-  );
-}
-
-function formatDate(dateStr: string): string {
-  const [year, month, day] = dateStr.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
 }
