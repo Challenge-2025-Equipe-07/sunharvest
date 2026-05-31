@@ -58,8 +58,8 @@ async function saveToCache(
       buildCacheKey(lat, lon, endDate),
       JSON.stringify(entry),
     );
-  } catch {
-    // Cache write failure is non-critical
+  } catch (err) {
+    console.error(err);
   }
 }
 

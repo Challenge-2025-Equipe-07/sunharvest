@@ -1,10 +1,8 @@
+import { DEFAULT_LAT, DEFAULT_LON } from "@/constants/weather/default-location";
 import { fetchDailyWeather } from "@/services/weather/weather.service";
 import type { WeatherDayData } from "@/types/weather/nasa-power.dto";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useState } from "react";
-
-const DEFAULT_LAT = -15.78;
-const DEFAULT_LON = -47.93;
 
 export function useWeather() {
   const [weather, setWeather] = useState<WeatherDayData | null>(null);

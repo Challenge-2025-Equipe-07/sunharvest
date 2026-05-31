@@ -1,5 +1,5 @@
 import { AlertCard } from "@/components/alerts/alert-card";
-import { useAlertsContext } from "@/providers/alerts/AlertsProvider";
+import { useAlertsContext } from "@/providers/alerts/alerts-provider";
 import { type FilterKey } from "@/types/alerts/alert.types";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";

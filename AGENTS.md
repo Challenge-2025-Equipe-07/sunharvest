@@ -100,11 +100,18 @@ src/
 ### TypeScript
 
 - **NUNCA usar `any`** — sempre tipar corretamente
-- Tipos em `types/<module>/<name>.types.ts`
 - Usar `type` para tudo (objetos, unions, intersections) — **não usar `interface`**
 - Generics quando aplicável
 - **Zod apenas para DTOs** — validação de payloads de API (request/response). Para qualquer outro tipo, usar `type` puro
 - Schemas Zod em `types/<module>/<name>.dto.ts` — exportar schema + tipo inferido (`z.infer<typeof schema>`)
+- **TODOS os tipos devem estar em `types/<domain>/`**, incluindo props de componentes e de providers — nunca definir tipos inline ou localmente em arquivos de componentes/providers
+
+### Constants
+
+- **TODAS as constantes de domínio devem estar em `constants/<domain>/`** — incluindo storage keys, thresholds, configurações mágicas, strings repetidas
+- Nunca definir `const STORAGE_KEY = "..."` ou `const THRESHOLD = 42` dentro de hooks, providers ou componentes
+- **Valores mágicos** (números literais como `-15.78`, strings repetidas, etc.) devem ser extraídos para `constants/<domain>/` com nomes descritivos em UPPER_SNAKE_CASE
+- Se um valor mágico é usado em múltiplos domínios, colocá-lo no `constants/` do domínio que mais naturalmente o possui (ex: coordenadas em `constants/weather/`) e importá-lo nos outros domínios
 
 ### Exports
 
@@ -200,16 +207,24 @@ const button = tv({
 
 ---
 
+## File Naming
+
+**Todos os arquivos usam kebab-case** — sem exceção:
+
+- `components/`, `hooks/`, `services/`, `types/`, `utils/`, `constants/`, `providers/`
+- Expo Router pages em `app/` também usam kebab-case
+- Nunca usar PascalCase ou camelCase em nomes de arquivo
+
 ## Naming Conventions
 
 | Item      | Padrão                           | Exemplo                                |
 | --------- | -------------------------------- | -------------------------------------- |
-| Hook      | `use<Feature>.tsx`               | `hooks/pump/usePumpHealth.tsx`         |
+| Hook      | `use<Feature>.tsx`               | `hooks/pump/use-pump-health.tsx`       |
 | Type      | `<name>.types.ts`                | `types/irrigation/eto.types.ts`        |
 | Constant  | `<name>.ts` (UPPER_SNAKE values) | `constants/irrigation/thresholds.ts`   |
-| Provider  | `<Name>Provider.tsx`             | `providers/farm/FarmProvider.tsx`      |
+| Provider  | `<name>-provider.tsx`            | `providers/farm/farm-provider.tsx`     |
 | Service   | `<name>.service.ts`              | `services/pump/pump.service.ts`        |
-| Component | kebab-case `.tsx`                | `components/pump/pump-status-card.tsx` |
+| Component | `<name>.tsx` (kebab-case)        | `components/pump/pump-status-card.tsx` |
 | Page      | kebab-case (Expo Router)         | `app/(tabs)/alerts.tsx`                |
 
 ---

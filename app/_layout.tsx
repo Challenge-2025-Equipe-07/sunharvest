@@ -1,4 +1,4 @@
-import { AlertsProvider } from "@/providers/alerts/AlertsProvider";
+import { AlertsProvider } from "@/providers/alerts/alerts-provider";
 import {
   DMSans_300Light,
   DMSans_400Regular,
@@ -47,10 +47,6 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
         <Stack.Screen name="alerts" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="modal"
-          options={{ presentation: "modal", title: "Modal" }}
-        />
       </Stack>
       <StatusBar style="auto" />
     </AlertsProvider>

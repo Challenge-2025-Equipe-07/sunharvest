@@ -1,99 +1,84 @@
-import { EnergyDetailView } from "@/components/energy/energy-detail-view";
+import {
+  EnergyDetailForecast,
+  EnergyDetailHeader,
+  EnergyDetailLastUpdated,
+  EnergyDetailMainValue,
+  EnergyDetailPerformance,
+  EnergyDetailProgressBar,
+  EnergyDetailSettingsLink,
+  EnergyDetailSufficiency,
+  EnergyDetailView,
+} from "@/components/energy/energy-detail-view";
 import { SunSpinner } from "@/components/spinners/sun-spinner";
-import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
-import { useSolarForecast } from "@/hooks/weather/use-solar-forecast";
-import { useWeather } from "@/hooks/weather/use-weather";
+import { useDayNight } from "@/hooks/time/use-day-night";
 import {
-  calculateEstimateIrrigation,
-  calculateEto,
-  calculateFarmIrrigation,
-  toEtoResult,
-} from "@/services/irrigation/eto.service";
-import { fetchExpectedIrradiance } from "@/services/weather/weather.service";
-import {
-  DEFAULT_FARM_CONFIG,
-  type EtoResult,
-  type FarmConfig,
-} from "@/types/irrigation/eto.types";
-import { getDayOfYearFromString } from "@/utils/date";
+  EnergyDetailProvider,
+  useEnergyDetail,
+} from "@/providers/energy/energy-detail-provider";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useEffect, useState } from "react";
-import { RefreshControl, ScrollView, Text, View } from "react-native";
-
-const STORAGE_KEY = "sunharvest_farm_config";
+import MaskedView from "@react-native-masked-view/masked-view";
+import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
+import { Link } from "expo-router";
+import {
+  Image,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 export default function EnergyScreen() {
-  const { weather, location, loading, error, refresh } = useWeather();
-  const { value: config } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
-  const [etoResult, setEtoResult] = useState<EtoResult | null>(null);
-  const [expectedIrradiance, setExpectedIrradiance] = useState<number | null>(
-    null,
+  return (
+    <EnergyDetailProvider>
+      <EnergyScreenContent />
+    </EnergyDetailProvider>
   );
+}
 
-  const { forecast, loading: forecastLoading } = useSolarForecast(
-    location?.latitude ?? -15.78,
-    location?.longitude ?? -47.93,
-  );
-
-  useEffect(() => {
-    if (!weather || !location) return;
-
-    const input = {
-      tMax: weather.tMax,
-      tMin: weather.tMin,
-      tMean: weather.temperature,
-      rhMean: weather.humidity,
-      windSpeed: weather.windSpeed,
-      solarRadiation: weather.solarIrradiance,
-      latitude: location.latitude,
-      altitude: config?.altitudeMeters || DEFAULT_FARM_CONFIG.altitudeMeters,
-      dayOfYear: getDayOfYearFromString(weather.date),
-    };
-
-    const etoBase = calculateEto(input);
-    if (config) {
-      const fResult = calculateFarmIrrigation(
-        etoBase.eto,
-        weather.solarIrradiance,
-        config,
-      );
-      setEtoResult(toEtoResult(fResult));
-    } else {
-      setEtoResult(
-        calculateEstimateIrrigation(etoBase.eto, weather.solarIrradiance),
-      );
-    }
-  }, [weather, location, config]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    if (location) {
-      fetchExpectedIrradiance(location.latitude, location.longitude).then(
-        (expected) => {
-          if (!cancelled) setExpectedIrradiance(expected);
-        },
-      );
-    }
-
-    return () => {
-      cancelled = true;
-    };
-  }, [location]);
+function EnergyScreenContent() {
+  const { isNight } = useDayNight();
+  const { weather, loading, error, refresh } = useEnergyDetail();
 
   return (
     <View className="flex-1 bg-background">
-      <View className="pt-14 px-5 pb-4 flex-row items-center gap-x-3">
-        <View className="w-10 h-10 rounded-full items-center justify-center bg-primary/10">
-          <MaterialIcons name="bolt" size={22} color="#2d6a4f" />
-        </View>
-        <View>
-          <Text className="text-heading-lg text-on-surface font-sans-bold">
-            Energia Solar
-          </Text>
-          <Text className="text-body-sm text-on-surface-variant font-sans-light">
-            Irrigação e painéis fotovoltaicos
-          </Text>
+      <View className="h-100 rounded-b-xl overflow-hidden">
+        <MaskedView
+          className="flex-1"
+          maskElement={
+            <BlurView intensity={20} style={StyleSheet.absoluteFillObject} />
+          }
+        >
+          <Image
+            source={
+              isNight
+                ? require("../../assets/power-bg-night.png")
+                : require("../../assets/power-bg-day.jpg")
+            }
+            className="w-full h-full"
+            resizeMode="cover"
+          />
+          <LinearGradient
+            colors={["rgba(0,0,0,0.5)", "rgba(0,0,0,0.1)"]}
+            style={StyleSheet.absoluteFillObject}
+          />
+        </MaskedView>
+        <View className="absolute top-0 left-0 right-0 pt-14 px-5 flex-row items-center justify-between">
+          <View>
+            <Text className="text-heading-lg text-white font-sans-bold">
+              Energia Solar
+            </Text>
+            <Text className="text-body-sm text-white/70 font-sans-light">
+              Irrigação e painéis fotovoltaicos
+            </Text>
+          </View>
+          <Link href="/settings" asChild>
+            <Pressable className="w-10 h-10 rounded-full items-center justify-center bg-white/25">
+              <MaterialIcons name="settings" size={20} color="white" />
+            </Pressable>
+          </Link>
         </View>
       </View>
 
@@ -125,27 +110,17 @@ export default function EnergyScreen() {
                 Puxe para baixo para tentar novamente
               </Text>
             </View>
-          ) : weather && etoResult ? (
-            <EnergyDetailView
-              value={weather.solarIrradiance}
-              date={weather.date}
-              solarEnergyKwh={etoResult.solarEnergyKwh}
-              pumpRunHours={etoResult.pumpRunHours}
-              solarPanelCapacityW={
-                config?.solarPanelCapacityW ??
-                DEFAULT_FARM_CONFIG.solarPanelCapacityW
-              }
-              pumpPowerW={config?.pumpPowerW ?? DEFAULT_FARM_CONFIG.pumpPowerW}
-              isEstimate={etoResult.isEstimate}
-              latitude={location?.latitude ?? -15.78}
-              longitude={location?.longitude ?? -47.93}
-              irrigationMm={etoResult.irrigationMm}
-              totalIrrigationLiters={etoResult.totalIrrigationLiters}
-              eto={etoResult.eto}
-              expectedIrradiance={expectedIrradiance}
-              forecast={forecast}
-              forecastLoading={forecastLoading}
-            />
+          ) : weather ? (
+            <EnergyDetailView>
+              <EnergyDetailHeader />
+              <EnergyDetailLastUpdated />
+              <EnergyDetailMainValue />
+              <EnergyDetailProgressBar />
+              <EnergyDetailPerformance />
+              <EnergyDetailSufficiency />
+              <EnergyDetailForecast />
+              <EnergyDetailSettingsLink />
+            </EnergyDetailView>
           ) : null}
         </View>
       </ScrollView>

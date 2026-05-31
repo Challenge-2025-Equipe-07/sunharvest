@@ -2,6 +2,7 @@ import { MetricCard } from "@/components/farm/metric-card";
 import { StatItem } from "@/components/farm/stat-item";
 import { WeatherDayRow } from "@/components/farm/weather-day-row";
 import { SunSpinner } from "@/components/spinners/sun-spinner";
+import { DEFAULT_LAT, DEFAULT_LON } from "@/constants/weather/default-location";
 import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
 import { useDayNight } from "@/hooks/time/use-day-night";
 import {
@@ -33,8 +34,6 @@ import {
 } from "react-native";
 
 const STORAGE_KEY = "sunharvest_farm_config";
-const DEFAULT_LAT = -15.78;
-const DEFAULT_LON = -47.93;
 
 export default function FarmScreen() {
   const { value: config, loaded: configLoaded } =

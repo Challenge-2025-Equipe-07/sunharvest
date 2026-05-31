@@ -3,10 +3,12 @@ import { InfoCard } from "@/components/home/info-card";
 import { IrrigationSummaryCard } from "@/components/home/irrigation-summary-card";
 import { SolarIrradianceCard } from "@/components/home/solar-irradiance-card";
 import { SunSpinner } from "@/components/spinners/sun-spinner";
+import { ENERGY_STORAGE_KEY } from "@/constants/energy/energy-storage";
+import { DEFAULT_LAT, DEFAULT_LON } from "@/constants/weather/default-location";
 import { useAsyncStorage } from "@/hooks/storage/use-async-storage";
 import { useDayNight } from "@/hooks/time/use-day-night";
 import { useWeather } from "@/hooks/weather/use-weather";
-import { useAlertsContext } from "@/providers/alerts/AlertsProvider";
+import { useAlertsContext } from "@/providers/alerts/alerts-provider";
 import {
   calculateEstimateIrrigation,
   calculateEto,
@@ -38,11 +40,9 @@ import { withUniwind } from "uniwind";
 const StyledImage = withUniwind(Image);
 const StyledLinearGradient = withUniwind(LinearGradient);
 
-const STORAGE_KEY = "sunharvest_farm_config";
-
 export default function HomeScreen() {
   const { weather, location, loading, error, refresh } = useWeather();
-  const { value: config } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
+  const { value: config } = useAsyncStorage<FarmConfig>(ENERGY_STORAGE_KEY);
   const { alerts } = useAlertsContext();
   const [etoResult, setEtoResult] = useState<EtoResult | null>(null);
   const [farmResult, setFarmResult] = useState<FarmIrrigationResult | null>(
@@ -246,8 +246,8 @@ export default function HomeScreen() {
                     config?.pumpPowerW ?? DEFAULT_FARM_CONFIG.pumpPowerW
                   }
                   isEstimate={etoResult?.isEstimate ?? true}
-                  latitude={location?.latitude ?? -15.78}
-                  longitude={location?.longitude ?? -47.93}
+                  latitude={location?.latitude ?? DEFAULT_LAT}
+                  longitude={location?.longitude ?? DEFAULT_LON}
                   irrigationMm={etoResult?.irrigationMm ?? 0}
                   totalIrrigationLiters={etoResult?.totalIrrigationLiters ?? 0}
                   eto={etoResult?.eto ?? 0}
