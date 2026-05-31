@@ -2,6 +2,7 @@ import { IrrigationEfficiencyGuide } from "@/components/settings/irrigation-effi
 import { NumberFieldGroup } from "@/components/settings/number-field-group";
 import { PlotList } from "@/components/settings/plot-list";
 import { Section } from "@/components/settings/section";
+import { SolarPresetsSheet } from "@/components/settings/solar-presets-sheet";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import {
   SOLAR_FIELDS,
@@ -34,6 +35,7 @@ export default function SettingsScreen() {
   } = useAsyncStorage<FarmConfig>(STORAGE_KEY);
 
   const sheetRef = useRef<BottomSheetMethods>(null);
+  const solarPresetsSheetRef = useRef<BottomSheetMethods>(null);
 
   const [plots, setPlots] = useState<PlotConfig[]>(DEFAULT_FARM_CONFIG.plots);
 
@@ -160,6 +162,14 @@ export default function SettingsScreen() {
             description="Infraestrutura compartilhada entre todos os talhões: potência dos painéis fotovoltaicos e da bomba solar, usados para calcular energia disponível e tempo de irrigação."
           >
             <NumberFieldGroup fields={SOLAR_FIELDS} control={control} />
+            <Pressable
+              onPress={() => solarPresetsSheetRef.current?.expand()}
+              className="mt-3 self-start"
+            >
+              <Text className="text-body-sm text-primary font-sans-medium">
+                Não sabe os valores? Use uma configuração recomendada
+              </Text>
+            </Pressable>
           </Section>
         </View>
 
@@ -175,6 +185,30 @@ export default function SettingsScreen() {
 
       <BottomSheet ref={sheetRef} snapPoints={["75%"]}>
         <IrrigationEfficiencyGuide />
+      </BottomSheet>
+
+      <BottomSheet ref={solarPresetsSheetRef} snapPoints={["75%"]}>
+        <SolarPresetsSheet
+          onSelectSolar={(capacityW) => {
+            reset({
+              irrigationEfficiency,
+              solarPanelCapacityW: String(capacityW),
+              pumpPowerW,
+              altitudeMeters,
+            });
+            solarPresetsSheetRef.current?.close();
+          }}
+          onSelectPump={(powerW) => {
+            reset({
+              irrigationEfficiency,
+              solarPanelCapacityW,
+              pumpPowerW: String(powerW),
+              altitudeMeters,
+            });
+            solarPresetsSheetRef.current?.close();
+          }}
+          onClose={() => solarPresetsSheetRef.current?.close()}
+        />
       </BottomSheet>
     </View>
   );
